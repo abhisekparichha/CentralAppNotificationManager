@@ -5,6 +5,7 @@
 1. **Categorized app list.** Sort installed apps into groups such as Banking & Finance, Shopping & Grocery, Social Media, Messaging and Entertainment.
 2. **Notification control at three levels.** Turn notifications on or off for **all apps**, a **whole category** or a **single app**.
 3. **Quiet time and screen-time monitoring.** Run scheduled quiet hours, show screen time per app and per category, and **nudge the user** when they are doom-scrolling.
+4. **Noise intelligence.** Learn which apps notify the most and are least useful, and collect them in a self-updating **Noisy Apps** smart category. Apps that exist to notify, such as messengers and calling apps, are always kept out of it (see §4.6).
 
 Everything runs on the device. v1 ships **without the `INTERNET` permission**, so no installed-app list or notification content can leave the phone. That is a strong trust signal for an app that reads every notification.
 
@@ -51,12 +52,14 @@ These platform limits drive the architecture.
 ### 4.1 App inventory and categorization
 
 **Categories (editable, and users can add their own):**
-Banking & Finance · Shopping & Grocery · Food Delivery · Social Media · Messaging · Entertainment & Video · Games · News · Productivity & Work · Travel & Maps · Health · Utilities · Other
+Banking & Finance · Shopping & Grocery · Food Delivery · Social Media · Messaging · **Calling** · Email · Entertainment & Video · Games · News · Productivity & Work · Travel & Maps · Health · Utilities · Other
+
+There is also one **smart category**, **🔊 Noisy Apps**. Its members are calculated automatically, and an app in it also stays in its normal category (see §4.6).
 
 **Classifier pipeline** (the first match wins):
 1. **User override.** The user moved the app themselves. This always wins.
 2. **Bundled curated map.** A JSON file mapping `packageName → category` for the top ~1,000 apps, with lists per region (for example `com.phonepe.app`, `net.one97.paytm`, `com.sbi.lotusintouch` → Banking; `com.flipkart.android`, `com.grofers.customerapp`, `com.zeptoconsumerapp` → Shopping; `com.whatsapp`, `org.telegram.messenger`, `org.thoughtcrime.securesms` → Messaging; `com.instagram.android`, `com.zhiliaoapp.musically` → Social). It ships with app updates.
-3. **Capability signals.** These come from `<queries>`-declared intents: handles `upi://` → Banking & Finance; handles `smsto:` / `ACTION_SENDTO` → Messaging.
+3. **Capability signals.** These come from `<queries>`-declared intents and roles: handles `upi://` → Banking & Finance; handles `smsto:` / `ACTION_SENDTO`, or is the default SMS app (`Telephony.Sms.getDefaultSmsPackage`) → Messaging; handles `tel:` / `ACTION_DIAL`, or holds the dialer role → Calling; handles `mailto:` → Email.
 4. **`ApplicationInfo.category`.** SOCIAL → Social, VIDEO/AUDIO → Entertainment, GAME → Games, NEWS → News, MAPS → Travel, PRODUCTIVITY → Productivity.
 5. **Package-name keywords.** `bank|pay|upi|wallet|finance` → Banking; `shop|mart|cart|store|grocery` → Shopping; `chat|messenger` → Messaging.
 6. Fallback: **Other.** This shows an "Uncategorized: review" prompt.
@@ -65,20 +68,21 @@ The app listens for `ACTION_PACKAGE_ADDED/REMOVED` and classifies new installs a
 
 ### 4.2 Notification control
 
-**Rule model.** Each level is a tri-state of `ALLOW | BLOCK | INHERIT`.
+**Rule model.** Each level can be `ALLOW | BLOCK | DIGEST | INHERIT`. `DIGEST` holds the notification and delivers it later in a batched summary.
 
 ```
 Global master switch  (ALLOW / BLOCK / "Quiet time active")
-   └── Category rule  (ALLOW / BLOCK / INHERIT)
-         └── App rule (ALLOW / BLOCK / INHERIT)
+   └── Category rule  (ALLOW / BLOCK / DIGEST / INHERIT)
+         └── Noisy Apps smart rule (applies only to members; default INHERIT)
+               └── App rule (ALLOW / BLOCK / DIGEST / INHERIT)
 ```
 
-- **Resolution:** the most specific explicit rule wins (App > Category > Global). **Exception:** the *Global block-all* switch overrides everything except the **"Always allow" list**. That list holds calls, alarms, banking or OTP alerts and messages from starred contacts, and the user can edit it.
+- **Resolution:** the most specific explicit rule wins (App > Noisy Apps > Category > Global). The Noisy Apps rule ranks above the normal category because "this app is spamming me" is a more specific signal than "this is a shopping app". **Exception:** the *Global block-all* switch overrides everything except the **"Always allow" list**. That list holds calls, alarms, banking or OTP alerts and messages from starred contacts, and the user can edit it.
 - **Enforcement** (`NotificationListenerService.onNotificationPosted`):
   1. Skip ongoing, foreground-service and our own notifications.
   2. Resolve the rule for `sbn.packageName`, with the active quiet-time schedule layered on top.
   3. If the result is BLOCK: `cancelNotification(sbn.key)` and save a `HeldNotification` (package, title, timestamp, and text when it is available).
-  4. Increment the per-app notification counters used by the stats screens.
+  4. Log a `NotificationEvent` for noise intelligence (§4.6). `onNotificationRemoved(sbn, ranking, reason)` later records whether the user **opened** the notification (`REASON_CLICK`) or **dismissed** it (`REASON_CANCEL`).
 - **Held notifications / digest.** Blocked notifications aren't lost. They go to an in-app inbox, and an optional **digest** goes out when quiet time ends ("12 held: Shopping 7, Social 5"). Tapping an item opens the source app.
 - **UI:**
   - Home has a big master toggle and a category grid. Each card shows app count, the toggle, and today's notification and screen-time totals.
@@ -119,6 +123,57 @@ Global master switch  (ALLOW / BLOCK / "Quiet time active")
 - An `AccessibilityService` scoped with `packageNames` to the feed apps counts `TYPE_VIEW_SCROLLED` events per minute. That gives a true "swipes per minute" signal and can tell Reels/Shorts apart from reading DMs.
 - Play policy means it needs a declaration and prominent disclosure. Ship it behind a separate build flavor or a well-documented opt-in screen, and keep Tier 1 fully working without it.
 
+### 4.6 Noise intelligence and the Noisy Apps category
+
+**Goal:** find apps that send a lot of notifications the user doesn't act on, and make them easy to mute, without ever touching apps whose whole purpose is to notify.
+
+#### a) What gets measured
+The notification listener captures one `NotificationEvent` per **new alerting notification**. These are not counted:
+- updates to a notification that already exists (same key, or `FLAG_ONLY_ALERT_ONCE`)
+- group summaries (`FLAG_GROUP_SUMMARY`)
+- ongoing and foreground-service notifications
+- our own notifications
+
+Each event records the package, channel ID, `Notification.category`, whether it is a conversation (`Ranking.isConversation()`, API 30+), when it was posted, whether it was at night, and how it was removed (opened, dismissed, cleared by the app, or timed out).
+
+#### b) Protected ("notification-driven") apps never become noisy
+An app is **protected** if any one of these is true:
+1. Its category is **Messaging, Calling, Email**, or Clock/Alarms/Calendar.
+2. It holds a system role or default: SMS app, dialer, call screening, or the default alarm/clock app.
+3. It has a curated `notificationDriven: true` flag (WhatsApp, Telegram, Signal, Google Messages, Phone, Truecaller, Meet/Zoom/Teams, Gmail/Outlook, authenticator apps, emergency and health-alert apps).
+4. It's learned: at least **60% of its notifications are calls or conversations** over 7 days (`CATEGORY_CALL`, `CATEGORY_MESSAGE`, `MessagingStyle`, `CallStyle`, or a conversation).
+
+The user can move any app in or out of the protected list. Protected apps still show on the "Top notifiers" leaderboard, marked *"Messaging: excluded from Noisy"*, so the counts stay honest.
+
+**Protection also applies to single notifications.** In apps that aren't protected, a notification is left out of the noise score if it is a call, message, conversation, alarm, reminder or event (`CATEGORY_CALL/MESSAGE/ALARM/REMINDER/EVENT`), or from a starred contact. For example, Instagram DMs don't count as noise, but "X just posted a reel" does. Banking OTP and transaction alerts are kept out the same way, through the always-allow list.
+
+#### c) Noise score (per app, rolling 7 days, recalculated nightly by WorkManager)
+
+| Signal | Meaning | Weight |
+|---|---|---|
+| **Volume** | Counted notifications per day, normalized against the user's own spread (percentile among installed apps) | 0.35 |
+| **Ignore rate** | 1 − open rate (`REASON_CLICK` / total) | 0.30 |
+| **Promo share** | Share that is `CATEGORY_PROMO` / `CATEGORY_RECOMMENDATION`, or posted on a channel whose ID looks promotional (`promo`, `offer`, `deal`, `marketing`, `recommend`) | 0.20 |
+| **Off-hours share** | Share posted during quiet time or between 22:00 and 07:00 | 0.10 |
+| **Burstiness** | Several notifications from the app within 10 minutes | 0.05 |
+
+`noiseScore ∈ [0,1]`. An app is **Noisy** when all of these hold:
+- it isn't protected;
+- it was observed for at least 3 days;
+- it sends at least 5 counted notifications per day;
+- its score is at least 0.60.
+
+**Hysteresis** stops apps from flapping in and out of the category. An app leaves Noisy only when its score stays below 0.45 for 7 days. The weights are config constants, so they can be tuned later from opt-in, on-device feedback ("Not noisy" or "Mute" taps).
+
+**Channel-level insight.** Scores are also calculated per `channelId`. That lets the app suggest *"Mute Swiggy → `promotions` only; keep `order_updates`"*, so useful transactional alerts keep coming.
+
+#### d) User experience
+- **Home card:** "🔊 Noisy Apps (5) · 142 notifications today · you opened 6%". Tapping it opens a list ranked by score.
+- **"Why is this noisy?"** on each app: "23/day · opened 4% · 70% promotional · 40% at night".
+- **One-tap actions:** Mute all noisy apps, Digest only (deliver at 13:00 and 20:00), Mute promotional channels only, and per app: "Not noisy, keep" (permanent override) or "Always treat as noisy".
+- **Top notifiers leaderboard:** every app ranked by daily notifications, including protected ones, plus a "notifications vs. time spent" comparison.
+- **Weekly insight notification** (off by default; you can turn it on): "3 apps became noisy this week. They sent 410 notifications and you opened 12." Apps that join Noisy are **not muted automatically** unless the user turned on *"Auto-digest new noisy apps"*.
+
 ---
 
 ## 5. Permissions and onboarding
@@ -142,9 +197,13 @@ A **health check** card on the home screen flags any permission that was revoked
 ## 6. Data model (Room)
 
 ```
-Category(id, name, icon, color, notifMode, sortOrder, isFeed)
-AppEntry(packageName PK, label, categoryId, source[USER|CURATED|CAPABILITY|SYSTEM|KEYWORD], notifMode, dailyLimitMin)
-GlobalState(masterMode, alwaysAllow: Set<pkg>)          -- DataStore
+Category(id, name, icon, color, notifMode, sortOrder, isFeed, isProtected, isSmart)
+AppEntry(packageName PK, label, categoryId, source[USER|CURATED|CAPABILITY|SYSTEM|KEYWORD], notifMode, dailyLimitMin,
+         protection[AUTO|PROTECTED|UNPROTECTED], noisyOverride[AUTO|NEVER|ALWAYS])
+GlobalState(masterMode, alwaysAllow: Set<pkg>, noisyMode, autoDigestNoisy)   -- DataStore
+NotificationEvent(id, pkg, channelId, category, isConversation, isExempt, postedAt, removedAt, removalReason, offHours)  -- 30-day retention
+AppNoiseStats(pkg, windowEnd, perDay, openRate, promoShare, offHoursShare, burstiness, score, isNoisy, noisySince)
+ChannelNoiseStats(pkg, channelId, perDay, openRate, score)
 QuietSchedule(id, name, days, start, end, allowedCategoryIds, allowedPkgs, zenRuleId, deviceEffects)
 HeldNotification(id, key, pkg, title, text?, postedAt, released)
 NotificationStat(pkg, date, posted, blocked)
@@ -160,14 +219,15 @@ NudgeEvent(id, pkg, type, shownAt, response, sessionLenSec)
 |---|---|---|
 | **M0** Foundation | Gradle multi-module setup, Compose theme, Hilt, Room, CI (lint, unit tests, assembleDebug) | 1 wk |
 | **M1** Inventory | Launcher app query, classifier pipeline + curated JSON, category UI, drag to re-categorize, package add/remove receiver | 1.5 wk |
-| **M2** Notification engine | NLS, rule resolver (unit-tested), master/category/app toggles, held inbox, always-allow list, system-settings deep link | 2 wk |
+| **M2** Notification engine | NLS, rule resolver (unit-tested), master/category/app toggles, held inbox, always-allow list, system-settings deep link. **Start logging `NotificationEvent` now** so noise data builds up before M3.5. | 2 wk |
 | **M3** Screen time | UsageStats ingestion, sessions, dashboards per category and app, notification-vs-usage stats | 2 wk |
+| **M3.5** Noise intelligence | Protected-app detection, nightly noise scoring (app + channel), Noisy Apps smart category with hysteresis, DIGEST mode, leaderboard, "why noisy" explanations, weekly insight | 1.5 wk |
 | **M4** Quiet time | Schedules, AutomaticZenRule integration, digest, quick tile, quiet-time usage report | 1.5 wk |
 | **M5** Doom-scroll nudges | Foreground tracking service, heuristics, notification + overlay nudges, limits, nudge analytics | 2 wk |
 | **M6** Hardening and release | OEM testing (Pixel, Samsung, Xiaomi, OnePlus, Vivo), battery profiling, accessibility (TalkBack), Play data-safety form, FGS `specialUse` declaration, closed beta | 2 wk |
 | **Later** | Tier 2 accessibility scroll detection, home-screen widgets, Wear OS tile, backup/restore of rules, optional curated-map updates | — |
 
-The MVP is **M0–M2 + M3-lite**: categories, three-level blocking and basic screen time, in about 6 weeks.
+The MVP is **M0–M2 + M3-lite + M3.5**: categories, three-level blocking, basic screen time and the Noisy Apps category, in about 7.5 weeks.
 
 ---
 
@@ -181,13 +241,16 @@ The MVP is **M0–M2 + M3-lite**: categories, three-level blocking and basic scr
 | Wrong categories | Curated map + layered heuristics + one-tap user override. "Review uncategorized" flow. |
 | Redacted OTP content (Android 15+) | Rules use the package name only. Banking is allow-by-default. |
 | Doom-scroll false positives (for example, watching a long video on purpose) | Feed-category scoping, snooze, per-app thresholds, learning from responses |
+| A messenger or calling app flagged as noisy | Protection checks at four layers (category, system roles, curated flag, learned conversation share), notifications exempted one by one, and a permanent "Not noisy" override |
+| An important app (such as banking) muted because it sends many promos | Channel-level scores suggest muting only promotional channels. Apps that join Noisy are never muted automatically unless the user opts in. |
+| Noise data skewed by notification updates (progress bars, live scores) | Count only new alerting posts. Skip updates, `ONLY_ALERT_ONCE`, group summaries and ongoing notifications. |
 | Overlap with built-in Digital Wellbeing | Our differentiators: category-level notification control, held inbox and digest, notification-vs-usage insight, escalating nudges |
 
 ---
 
 ## 9. Testing strategy
 
-- **Unit:** rule resolver (all combinations of precedence), classifier pipeline, session pairing from raw usage events, doom-scroll heuristic with fake clocks.
+- **Unit:** rule resolver (all combinations of precedence, including the Noisy Apps rule), classifier pipeline, noise score + hysteresis + protected-app exclusion (fixtures: WhatsApp-like conversation stream, promo-heavy shopping app, banking app with OTP + promos), session pairing from raw usage events, doom-scroll heuristic with fake clocks.
 - **Instrumented:** NLS cancel flow with a test app that posts notifications, Room migrations, AutomaticZenRule create/update.
 - **Manual matrix:** Android 10, 12, 14, 15 and 16 across the main OEM skins, testing reboot, force-stop and permission revocation.
 
