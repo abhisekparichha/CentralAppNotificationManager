@@ -225,6 +225,7 @@ NudgeEvent(id, pkg, type, shownAt, response, sessionLenSec)
 | **M4** Quiet time | Schedules, AutomaticZenRule integration, digest, quick tile, quiet-time usage report | 1.5 wk |
 | **M5** Doom-scroll nudges | Foreground tracking service, heuristics, notification + overlay nudges, limits, nudge analytics | 2 wk |
 | **M6** Hardening and release | OEM testing (Pixel, Samsung, Xiaomi, OnePlus, Vivo), battery profiling, accessibility (TalkBack), Play data-safety form, FGS `specialUse` declaration, closed beta | 2 wk |
+| **M6b** Trust and transparency (§8b) | "What this app can see" screen, Privacy Log, data browser, export and delete-all, retention jobs, DB encryption, CI guard against `INTERNET`/network dependencies, reproducible-build script, `PRIVACY.md` + threat model, F-Droid metadata | 1.5 wk |
 | **Later** | Tier 2 accessibility scroll detection, home-screen widgets, Wear OS tile, backup/restore of rules, optional curated-map updates | — |
 
 The MVP is **M0–M2 + M3-lite + M3.5**: categories, three-level blocking, basic screen time and the Noisy Apps category, in about 7.5 weeks.
@@ -238,6 +239,7 @@ The MVP is **M0–M2 + M3-lite + M3.5**: categories, three-level blocking, basic
 | Blocked notification still makes a sound or peeks for a moment | DND rule during block-all or quiet time. Offer "Turn off at system level" for permanently blocked apps. |
 | OEM kills the services | Battery-exemption onboarding, per-OEM guidance screens, `requestRebind()`, health-check card |
 | Play rejection (accessibility, FGS, sensitive permissions) | Tier 1 without Accessibility. A clear `specialUse` justification. No `QUERY_ALL_PACKAGES`. No network access. A thorough data-safety form. |
+| Users or scanners mistake the app for spyware | The whole of §8b: no `INTERNET` permission, metadata-only storage, a live Privacy Log, open source with reproducible builds, F-Droid listing, no SDKs, nothing that trips malware heuristics |
 | Wrong categories | Curated map + layered heuristics + one-tap user override. "Review uncategorized" flow. |
 | Redacted OTP content (Android 15+) | Rules use the package name only. Banking is allow-by-default. |
 | Doom-scroll false positives (for example, watching a long video on purpose) | Feed-category scoping, snooze, per-app thresholds, learning from responses |
@@ -245,6 +247,66 @@ The MVP is **M0–M2 + M3-lite + M3.5**: categories, three-level blocking, basic
 | An important app (such as banking) muted because it sends many promos | Channel-level scores suggest muting only promotional channels. Apps that join Noisy are never muted automatically unless the user opts in. |
 | Noise data skewed by notification updates (progress bars, live scores) | Count only new alerting posts. Skip updates, `ONLY_ALERT_ONCE`, group summaries and ongoing notifications. |
 | Overlap with built-in Digital Wellbeing | Our differentiators: category-level notification control, held inbox and digest, notification-vs-usage insight, escalating nudges |
+
+---
+
+## 8b. Trust architecture: effective monitoring without being creepy
+
+The app needs three of Android's most sensitive permissions. Notification access in particular is the same capability that notification-stealing malware uses, so users, reviewers and security scanners are right to be suspicious. Trust can't be won with a privacy policy. It has to be **structural**: the app should be unable to misbehave, and that should be easy for anyone to verify.
+
+### a) Make exfiltration impossible, not just forbidden
+- **No `INTERNET` permission, and no `ACCESS_NETWORK_STATE`.** This is the single strongest signal. Without it, Android's own sandbox makes a network call impossible. No privacy policy is needed to prove it; anyone can check the manifest.
+- **No ads, no analytics, no crash reporting SDK, no attribution SDK.** Zero third-party libraries that talk to a server. The dependency list stays short and auditable: AndroidX, Room, Hilt and a charting library.
+- **No cloud sync, no account, no sign-in, no device ID.** There is nothing to log in to, so there is no profile to build.
+- **Crash handling stays local.** Crashes write to a local log file that the user can read and choose to share by hand.
+- A **CI check fails the build** if `INTERNET` appears in the merged manifest or if a new dependency brings in a networking library (OkHttp, Retrofit, Firebase, gRPC). This keeps the promise true as the code grows.
+
+### b) Store as little as possible, for as short as possible
+- **Default: metadata only.** The noise engine needs the app name, channel ID, notification category, a timestamp and whether the notification was opened. It does **not** need the text. By default, **notification title and body are never written to disk.**
+- **The held inbox is opt-in and separate.** Keeping a blocked notification readable means keeping its text. That's presented as its own choice: *"Keep the text of blocked notifications so you can read them later?"* If it's off, the inbox shows "Instagram · 2 held · 14:32" with no content. If it's on, held text is deleted when the notification is released or dismissed, and in any case after 7 days.
+- **Retention limits with real deletion.** Notification events are kept 30 days, usage sessions 90 days, and aggregated daily totals for a year. A daily job deletes anything older, and the app shows the current row counts.
+- **Database encrypted at rest** (SQLCipher, with the key in the Android Keystore), with `allowBackup=false` and no data in cloud backups.
+- **Never stored at all:** notification images, attachments, contact details, clipboard, location, SMS content, keystrokes, or screen contents.
+
+### c) Make the app observable to the user
+- **A "What this app can see" screen**, reachable from the home screen and not buried in settings. It lists each permission in plain words: what it unlocks, exactly what is read, what is stored and for how long, and a *Revoke* button that deep-links to the system setting.
+- **A live Privacy Log.** A reverse-chronological feed of what the app actually did: *"14:32 · Blocked a Myntra notification · stored: app name + time."* This is radical transparency, and it is also the single best answer to "is this thing spying on me?" The user can watch it work.
+- **An on-device data browser.** Every table is viewable in the UI, since data the user can read is data they can judge.
+- **Export** to a readable JSON or CSV file, and **Delete all data** as one clearly reachable button with a confirmation. Uninstalling also removes everything, because there is no server copy.
+- **No dark patterns.** No countdown timers, no "upgrade" interstitials, no nagging for permissions that were declined, and no notifications the user didn't ask for. The weekly insight is off by default.
+
+### d) Be verifiable by outsiders
+- **Open source under GPL-3** (already the repo's license), with the full source on GitHub from the first public build.
+- **Reproducible builds.** Pinned toolchain, a `verify-build.sh` script and published APK checksums, so anyone can rebuild the released APK and confirm it matches the source.
+- **Publish on F-Droid as well as Play.** F-Droid builds from source on its own infrastructure and flags any anti-feature, so inclusion there is an independent audit rather than a self-claim.
+- **Keep the app clean for scanners.** No reflection or dynamic code loading, no `DexClassLoader`, no obfuscated strings, no native blobs, no `READ_SMS` / `READ_CONTACTS` / `READ_PHONE_STATE`, no `SYSTEM_ALERT_WINDOW` unless the user turns on overlay nudges, and no Accessibility service in v1. Each of those is a heuristic that antivirus engines and Play's own review treat as a red flag.
+- **A `PRIVACY.md` and a public threat model** in the repo, with a short, specific privacy policy — not a template.
+- **An invited security review** before 1.0, with the report published whatever it says.
+
+### e) Earn the permissions instead of demanding them
+- **No permission is requested on first launch.** The app opens to a working, readable screen that explains what it does.
+- **Each permission is asked for when it's first needed**, at the moment the user taps the feature that needs it, with a screen that says what it unlocks and what happens if it's declined.
+- **Every permission is optional and the app degrades gracefully.** Without notification access, the app still shows screen time. Without usage access, it still blocks notifications. Nothing is held hostage.
+- **Overlay and Accessibility permissions are never bundled** with the core flow. They are separate, later, clearly-labelled opt-ins.
+- **A "minimal mode"** for cautious users: screen time only, using just usage access, with the notification listener never enabled.
+
+### f) Business model that doesn't need data
+Data-hungry behaviour usually follows a business model that requires it. This app has no server, so it has no server costs, which makes a clean model affordable:
+- **Free and complete, with no ads.** Optional one-time purchase or "tip the developer" for cosmetic extras such as themes and icon packs, and optional paid features that need no data, for example widgets or Wear OS support.
+- **Never:** ads, selling or sharing data, "anonymized" market research, affiliate links or sponsored "suggested apps". Those are stated as commitments in `PRIVACY.md`, and the absence of the `INTERNET` permission makes them technically impossible rather than merely promised.
+
+### g) Keep monitoring effective despite all of the above
+Privacy limits shouldn't make the features weak. They don't, because the signals that matter are structural, not personal:
+- **Noise scoring needs counts, not content.** Volume, open rate, channel ID and timing are enough. Reading the text would add almost nothing.
+- **Categorization uses the package name and declared intents**, which is why the curated map ships inside the APK instead of being fetched from a server.
+- **Doom-scroll detection uses session length and app switching** from usage stats, which is accurate without watching the screen.
+- **Reliability is the real risk to effectiveness**, not privacy. The mitigations are the battery-exemption and OEM onboarding, `requestRebind()` on boot, and the health-check card that tells the user when monitoring has silently stopped — which also prevents the worse failure of showing confidently wrong data.
+
+### h) How it looks on the store listing
+The listing leads with the guarantees, because for this app category they *are* the feature:
+> **No internet permission. No ads. No accounts. No data leaves your phone — it can't.** Open source.
+
+The Play data-safety form will read "no data collected, no data shared", which is unusual enough to stand out, and it is backed by a manifest anyone can inspect. Screenshots include the Privacy Log, so the transparency is visible before install.
 
 ---
 
