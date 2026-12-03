@@ -32,7 +32,7 @@ These platform limits drive the architecture.
 
 ## 3. Tech stack
 
-- **Language/UI:** Kotlin, Jetpack Compose, Material 3 (dynamic color)
+- **Language/UI:** Kotlin, Jetpack Compose, Material 3 (dynamic color). Design language in §6b: restrained and utilitarian, in the spirit of Simple Mobile Tools.
 - **Min SDK 26** (for notification channels and `ApplicationInfo.category`). **Target SDK 35/36.**
 - **Architecture:** MVVM / unidirectional data flow, Coroutines + Flow, Hilt for dependency injection
 - **Storage:** Room (apps, rules, held notifications, usage sessions) and DataStore (settings)
@@ -213,11 +213,75 @@ NudgeEvent(id, pkg, type, shownAt, response, sessionLenSec)
 
 ---
 
+## 6b. UI and design language
+
+**Reference point: Simple Mobile Tools** (Simple Gallery, Calendar, Dialer). Those apps read as trustworthy because of what they leave out: no illustrations, no onboarding carousel, no gradients, no promotional surfaces, no animation for its own sake. Just a plain list, legible labels and a toggle that does what it says. For an app asking for notification access, that restraint *is* the pitch. An app that looks like a marketing funnel is asking to be distrusted.
+
+Two honest caveats about copying them directly:
+1. **Their visual style is dated.** Much of it predates Material 3, and some screens are long undifferentiated checkbox lists. Plainness earns trust; looking abandoned does not. The goal is **restraint with current craft**: Material 3, good type hierarchy and real spacing — not a 2017 look.
+2. **This app is data-heavy.** Simple Mobile Tools apps show lists; this one shows counts, trends and explanations. Those need deliberate information design, which Simple Mobile Tools never had to solve.
+
+So: **their restraint, their honesty, their settings-as-plain-list — with Material 3 structure and charts that are actually readable.**
+
+### a) Principles
+- **Data is the decoration.** The visual interest comes from the user's own numbers, never from ornament. No hero images, no mascots, no stock illustration.
+- **Every screen answers one question.** "What's noisy?" "Where did my time go?" "What is this app allowed to do?" If a screen needs a subtitle to explain its purpose, it's doing two jobs.
+- **Plain words over product language.** "Blocked 412 notifications this week", not "Optimized your attention". No invented metrics, no scores out of 100, no grades. Never a number the user can't trace back to something real.
+- **Nothing moves unless it means something.** Transitions are short and functional. No celebratory confetti, no streaks, no badges. Gamifying attention is exactly the pattern this app exists to push back on.
+- **Dense but calm.** A high information density is fine. Visual noise is not. One accent colour, generous whitespace, and type weight for hierarchy instead of boxes inside boxes.
+
+### b) Visual system
+- **Material 3 with dynamic colour** (Material You) on Android 12+, so the app takes the user's own wallpaper palette and feels native rather than branded. A neutral fallback palette below that.
+- **Themes:** System / Light / Dark / **Black** (true black for OLED). Simple Mobile Tools' per-element colour customization is a nice touch but a maintenance burden; a theme choice plus an accent picker is enough.
+- **One accent colour at a time.** Category colours are the exception, used only as small identifying dots or chips, never as filled card backgrounds — twelve coloured cards is a fruit salad, not a dashboard.
+- **Type:** the system font. Numbers get `tabular-nums` so they don't jitter as they update. Three sizes do nearly everything: a large figure, a label, and body text.
+- **Surfaces:** flat. Dividers and spacing instead of elevation and shadows. No nested cards.
+- **Icons:** Material Symbols outlined, one weight. Real app icons wherever an app is named, since they're the fastest thing to recognize in a list.
+- **Charts** (Vico): no gridline clutter, no 3D, no pie charts for more than three slices. Every chart has a plain-language sentence above it stating its point: *"Evenings are your heaviest use."* Axis labels always, legends only when unavoidable, and colour never the only way to tell series apart.
+- **Accessibility as a baseline:** WCAG AA contrast in all four themes, 48dp touch targets, full TalkBack labels (a toggle reads "Instagram notifications, blocked"), support for large font scales without clipping, and no meaning carried by colour alone.
+
+### c) Structure
+A bottom bar with **four** destinations, because five is where navigation starts feeling like a product suite:
+
+| Tab | Holds |
+|---|---|
+| **Home** | Master switch, Noisy Apps card, today's totals, active quiet time, health warnings |
+| **Apps** | Categories, per-app rules, search |
+| **Insights** | Screen time, notification counts, trends, limits |
+| **Settings** | Quiet-time schedules, privacy, permissions, about |
+
+- **Home** is a single scrolling column of cards, in priority order: anything broken first (a revoked permission, a stopped listener), then the master switch, then Noisy Apps, then today's summary. No empty-state cards for features the user hasn't set up — those get one dismissible prompt, once.
+- **Apps** is a list, not a grid of tiles. Each row is the app icon, name, category chip, today's count, and a three-state control. Grids look tidy in mockups and are slower to scan when you have 80 apps.
+- **The toggle is always the same control** in the same position, whether it's on a category or an app, so "how do I turn this off" is learned once.
+- **No floating action button.** There's no primary creative action in this app; an FAB would be decoration.
+- **Empty states are a sentence, not a scene.** "No notifications held. Blocked notifications will appear here."
+
+### d) Trust made visible in the UI
+These are the screens that do the work §8b describes:
+- **"What this app can see"** sits on the Home tab as a permanent row, not buried in Settings. Each permission gets a plain-language line, a status, and a *Revoke* button. Showing the user how to switch the app off is the clearest possible signal of good faith.
+- **The Privacy Log** is a plain reverse-chronological list: *"14:32 · Blocked a Myntra notification · stored: app name + time."* Deliberately unstyled, so it reads like a log rather than a reassurance graphic. It's also the best screenshot on the store listing.
+- **Honest numbers.** Where data is incomplete — monitoring was off, or the app was only just installed — the UI says so (*"Partial data: tracking started Tuesday"*) instead of drawing a confident chart over a gap.
+- **"Why is this noisy?"** is an expandable row of real figures, not a score: *"23/day · you opened 4% · 70% promotional · 40% after 22:00."*
+- **No upsell surfaces anywhere.** If optional paid extras ever exist, they live in Settings under a plain row. No banners, no interstitials, no badges on the nav bar.
+- **No notification from us that the user didn't ask for.** The app shouldn't become one of the problems it measures.
+
+### e) Governance: the lesson from Simple Mobile Tools
+Simple Mobile Tools was sold to ZipoApps in late 2023, after which the Play listings gained ads and some free features moved behind subscriptions; the community forked the apps as **Fossify**. The relevant lesson isn't about those parties, it's structural: *"we won't add ads"* is a promise that survives only as long as the current owner. So the trust commitments in §8b should be made hard to reverse:
+- **GPL-3** (already the repo's license), which keeps a fork legal and easy if this project ever goes bad.
+- **No `INTERNET` permission in the manifest**, so adding ads would require a visible, diffable permission change that every existing user is shown.
+- **An explicit commitment in `PRIVACY.md`**: if the project is ever transferred or discontinued, it will be announced in the repo, and the last ad-free, network-free build will be tagged and left available.
+- **F-Droid as a second channel**, which keeps an independently built version available regardless of what happens to the Play listing.
+
+### f) What to prototype first
+Before any production UI is written, mock three screens, because they decide the rest: **Home**, **Apps** (list with the three-state control) and **Noisy Apps with "why"**. Test them on a phone with 80+ real apps installed and a week of real notification volume, not seeded demo data — density is where this kind of UI usually fails.
+
+---
+
 ## 7. Milestones
 
 | Phase | Scope | Est. |
 |---|---|---|
-| **M0** Foundation | Gradle multi-module setup, Compose theme, Hilt, Room, CI (lint, unit tests, assembleDebug) | 1 wk |
+| **M0** Foundation | Gradle multi-module setup, Compose theme (M3 + dynamic colour, four themes), Hilt, Room, CI (lint, unit tests, assembleDebug). **Mock the three key screens first (§6b f).** | 1 wk |
 | **M1** Inventory | Launcher app query, classifier pipeline + curated JSON, category UI, drag to re-categorize, package add/remove receiver | 1.5 wk |
 | **M2** Notification engine | NLS, rule resolver (unit-tested), master/category/app toggles, held inbox, always-allow list, system-settings deep link. **Start logging `NotificationEvent` now** so noise data builds up before M3.5. | 2 wk |
 | **M3** Screen time | UsageStats ingestion, sessions, dashboards per category and app, notification-vs-usage stats | 2 wk |

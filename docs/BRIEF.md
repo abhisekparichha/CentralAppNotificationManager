@@ -35,7 +35,7 @@ The app needs some of Android's most sensitive permissions. Notification access 
 - Every stored row is viewable in the app, exportable as a file, and erasable with one clear button.
 
 **Outsiders can check it.**
-- Open source (GPL-3) from the first public build, with reproducible builds and published checksums so anyone can rebuild the APK and confirm it matches.
+- Open source (GPL-3) from the first public build, with reproducible builds and published checksums so anyone can rebuild the APK and confirm it matches. The licence also keeps a fork legal and easy if this project ever goes bad — the lesson of Simple Mobile Tools, which was sold and gained ads, and was forked as Fossify.
 - Published on F-Droid as well as Play. F-Droid builds from source itself, which makes inclusion an independent audit rather than a self-claim.
 - Deliberately clean for security scanners: no obfuscation, no dynamic code loading, no SMS or contacts permissions, no Accessibility service in version 1.
 - An invited security review before 1.0, published whatever it finds.
@@ -46,6 +46,16 @@ The app needs some of Android's most sensitive permissions. Notification access 
 - No dark patterns, no nagging, no notifications the user didn't ask for.
 
 **No business model that needs data.** With no server there are no server costs, so the app is free and complete with no ads. Optional paid extras (themes, widgets, Wear OS) need no data. Selling or sharing data isn't just promised against — the missing internet permission makes it impossible.
+
+---
+
+## How it looks
+
+Deliberately plain, in the spirit of the **Simple Mobile Tools** apps: no illustrations, no onboarding carousel, no gradients, no badges or streaks. Just legible lists, honest numbers and a toggle that does what it says. For an app asking for notification access, that restraint is the pitch — anything that looks like a marketing funnel invites suspicion.
+
+Updated for current craft, though, since plainness should read as considered rather than abandoned: Material 3 with the user's own wallpaper colours, light, dark and true-black themes, flat surfaces, one accent colour, and charts that are readable rather than decorative. The user's own data is the only ornament.
+
+Four tabs — Home, Apps, Insights, Settings. Every number traces back to something real, with no invented scores or grades. Where data is missing the app says so instead of drawing a confident chart over the gap. And the trust features are visible rather than buried: "What this app can see" sits on the home screen with a revoke button beside each permission.
 
 ---
 
