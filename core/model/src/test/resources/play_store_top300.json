@@ -1,0 +1,1871 @@
+[
+  {
+    "pkg": "com.phonepe.app",
+    "label": "PhonePe",
+    "expected": "money_security",
+    "upi": true,
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "net.one97.paytm",
+    "label": "Paytm",
+    "expected": "money_security",
+    "upi": true,
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.google.android.apps.nbu.paisa.user",
+    "label": "Google Pay",
+    "expected": "money_security",
+    "upi": true,
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.sbi.lotusintouch",
+    "label": "YONO SBI",
+    "expected": "money_security",
+    "upi": true,
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.snapwork.hdfc",
+    "label": "HDFC Bank",
+    "expected": "money_security",
+    "upi": true,
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.csam.icici.bank.imobile",
+    "label": "iMobile ICICI",
+    "expected": "money_security",
+    "upi": true,
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.axis.mobile",
+    "label": "Axis Mobile",
+    "expected": "money_security",
+    "upi": true,
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.kotak.bank.mobile",
+    "label": "Kotak Bank",
+    "expected": "money_security",
+    "upi": true,
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.kotak811mobilebankingapp.instantsavingsupiscanandpayrecharge",
+    "label": "Kotak 811",
+    "expected": "money_security",
+    "upi": true,
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.dreamplug.androidapp",
+    "label": "CRED",
+    "expected": "money_security",
+    "upi": true,
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.nextbillion.groww",
+    "label": "Groww",
+    "expected": "money_security",
+    "upi": false,
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.zerodha.kite3",
+    "label": "Zerodha Kite",
+    "expected": "money_security",
+    "upi": false,
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.msf.angelmobile",
+    "label": "Angel One",
+    "expected": "money_security",
+    "upi": false,
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "in.upstox.app",
+    "label": "Upstox",
+    "expected": "money_security",
+    "upi": false,
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.naviapp",
+    "label": "Navi",
+    "expected": "money_security",
+    "upi": true,
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.hdfcbank.payzapp",
+    "label": "PayZapp",
+    "expected": "money_security",
+    "upi": true,
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "money.super.payments",
+    "label": "super.money",
+    "expected": "money_security",
+    "upi": true,
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "org.altruist.BajajExperia",
+    "label": "Bajaj Finserv",
+    "expected": "money_security",
+    "upi": true,
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.postpe.app",
+    "label": "BharatPe",
+    "expected": "money_security",
+    "upi": true,
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.policybazaar",
+    "label": "Policybazaar",
+    "expected": "money_security",
+    "upi": false,
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.flipkart.android",
+    "label": "Flipkart",
+    "expected": "shopping_orders",
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "in.amazon.mShop.android.shopping",
+    "label": "Amazon India",
+    "expected": "shopping_orders",
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.myntra.android",
+    "label": "Myntra",
+    "expected": "shopping_orders",
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.grofers.customerapp",
+    "label": "Blinkit",
+    "expected": "shopping_orders",
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.zeptoconsumerapp",
+    "label": "Zepto",
+    "expected": "shopping_orders",
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.bigbasket.mobileapp",
+    "label": "BigBasket",
+    "expected": "shopping_orders",
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "in.swiggy.android.instamart",
+    "label": "Swiggy Instamart",
+    "expected": "shopping_orders",
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.meesho.supply",
+    "label": "Meesho",
+    "expected": "shopping_orders",
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.ril.ajio",
+    "label": "AJIO",
+    "expected": "shopping_orders",
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.nykaa.app",
+    "label": "Nykaa",
+    "expected": "shopping_orders",
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.flipkart.shopsy",
+    "label": "Shopsy",
+    "expected": "shopping_orders",
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.tatadigital.tcp",
+    "label": "Tata Neu",
+    "expected": "shopping_orders",
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.manash.purplle",
+    "label": "Purplle",
+    "expected": "shopping_orders",
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.lenskart.app",
+    "label": "Lenskart",
+    "expected": "shopping_orders",
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "in.dmart",
+    "label": "DMart Ready",
+    "expected": "shopping_orders",
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "app.mycountrydelight.in.countrydelight",
+    "label": "Country Delight",
+    "expected": "shopping_orders",
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.jpl.jiomart",
+    "label": "JioMart",
+    "expected": "shopping_orders",
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.urbanclap.urbanclap",
+    "label": "Urban Company",
+    "expected": "shopping_orders",
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.fc.firstcry",
+    "label": "FirstCry",
+    "expected": "shopping_orders",
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.olx.southasia",
+    "label": "OLX India",
+    "expected": "shopping_orders",
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "in.swiggy.android",
+    "label": "Swiggy",
+    "expected": "shopping_orders",
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.application.zomato",
+    "label": "Zomato",
+    "expected": "shopping_orders",
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.Dominos",
+    "label": "Domino's Pizza",
+    "expected": "shopping_orders",
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.done.faasos",
+    "label": "EatSure",
+    "expected": "shopping_orders",
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.magicpin.local",
+    "label": "magicpin",
+    "expected": "shopping_orders",
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.poncho",
+    "label": "BOX8",
+    "expected": "shopping_orders",
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.freshmenu",
+    "label": "FreshMenu",
+    "expected": "shopping_orders",
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.yum.kfc",
+    "label": "KFC India",
+    "expected": "shopping_orders",
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.il.mcdelivery",
+    "label": "McDelivery India",
+    "expected": "shopping_orders",
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.burgerking.android",
+    "label": "Burger King India",
+    "expected": "shopping_orders",
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.pizzahut.india",
+    "label": "Pizza Hut India",
+    "expected": "shopping_orders",
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.starbucks.in",
+    "label": "Starbucks India",
+    "expected": "shopping_orders",
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.eazydiner",
+    "label": "EazyDiner",
+    "expected": "shopping_orders",
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.behrouzbiryani.app",
+    "label": "Behrouz Biryani",
+    "expected": "shopping_orders",
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.eatclub.customer",
+    "label": "EatClub",
+    "expected": "shopping_orders",
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.ovenstory.app",
+    "label": "OvenStory",
+    "expected": "shopping_orders",
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.subway.india",
+    "label": "Subway India",
+    "expected": "shopping_orders",
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.barbequenation.app",
+    "label": "Barbeque Nation",
+    "expected": "shopping_orders",
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.haldirams.app",
+    "label": "Haldiram's",
+    "expected": "shopping_orders",
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.chaayos.app",
+    "label": "Chaayos",
+    "expected": "shopping_orders",
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.instagram.android",
+    "label": "Instagram",
+    "expected": "social_media",
+    "sys": "SOCIAL"
+  },
+  {
+    "pkg": "com.facebook.katana",
+    "label": "Facebook",
+    "expected": "social_media",
+    "sys": "SOCIAL"
+  },
+  {
+    "pkg": "com.facebook.lite",
+    "label": "Facebook Lite",
+    "expected": "social_media",
+    "sys": "SOCIAL"
+  },
+  {
+    "pkg": "com.twitter.android",
+    "label": "X (Twitter)",
+    "expected": "social_media",
+    "sys": "SOCIAL"
+  },
+  {
+    "pkg": "com.reddit.frontpage",
+    "label": "Reddit",
+    "expected": "social_media",
+    "sys": "SOCIAL"
+  },
+  {
+    "pkg": "com.linkedin.android",
+    "label": "LinkedIn",
+    "expected": "social_media",
+    "sys": "SOCIAL"
+  },
+  {
+    "pkg": "com.snapchat.android",
+    "label": "Snapchat",
+    "expected": "social_media",
+    "sys": "SOCIAL"
+  },
+  {
+    "pkg": "com.pinterest",
+    "label": "Pinterest",
+    "expected": "social_media",
+    "sys": "SOCIAL"
+  },
+  {
+    "pkg": "com.zhiliaoapp.musically",
+    "label": "TikTok",
+    "expected": "social_media",
+    "sys": "SOCIAL"
+  },
+  {
+    "pkg": "in.mohalla.sharechat",
+    "label": "ShareChat",
+    "expected": "social_media",
+    "sys": "SOCIAL"
+  },
+  {
+    "pkg": "in.mohalla.video",
+    "label": "Moj",
+    "expected": "social_media",
+    "sys": "SOCIAL"
+  },
+  {
+    "pkg": "com.eterno.shortvideos",
+    "label": "Josh",
+    "expected": "social_media",
+    "sys": "SOCIAL"
+  },
+  {
+    "pkg": "com.instagram.barcelona",
+    "label": "Threads",
+    "expected": "social_media",
+    "sys": "SOCIAL"
+  },
+  {
+    "pkg": "com.quora.android",
+    "label": "Quora",
+    "expected": "social_media",
+    "sys": "SOCIAL"
+  },
+  {
+    "pkg": "com.tumblr",
+    "label": "Tumblr",
+    "expected": "social_media",
+    "sys": "SOCIAL"
+  },
+  {
+    "pkg": "com.tinder",
+    "label": "Tinder",
+    "expected": "social_media",
+    "sys": "SOCIAL"
+  },
+  {
+    "pkg": "com.bumble.app",
+    "label": "Bumble",
+    "expected": "social_media",
+    "sys": "SOCIAL"
+  },
+  {
+    "pkg": "co.hinge.app",
+    "label": "Hinge",
+    "expected": "social_media",
+    "sys": "SOCIAL"
+  },
+  {
+    "pkg": "com.bsky.app",
+    "label": "Bluesky",
+    "expected": "social_media",
+    "sys": "SOCIAL"
+  },
+  {
+    "pkg": "org.joinmastodon.android",
+    "label": "Mastodon",
+    "expected": "social_media",
+    "sys": "SOCIAL"
+  },
+  {
+    "pkg": "com.whatsapp",
+    "label": "WhatsApp",
+    "expected": "people_calls",
+    "sys": "SOCIAL"
+  },
+  {
+    "pkg": "com.whatsapp.w4b",
+    "label": "WhatsApp Business",
+    "expected": "people_calls",
+    "sys": "SOCIAL"
+  },
+  {
+    "pkg": "org.telegram.messenger",
+    "label": "Telegram",
+    "expected": "people_calls",
+    "sys": "SOCIAL"
+  },
+  {
+    "pkg": "org.thoughtcrime.securesms",
+    "label": "Signal",
+    "expected": "people_calls",
+    "sys": "SOCIAL"
+  },
+  {
+    "pkg": "com.google.android.apps.messaging",
+    "label": "Google Messages",
+    "expected": "people_calls",
+    "sms": true,
+    "defaultSms": true,
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.facebook.orca",
+    "label": "Messenger",
+    "expected": "people_calls",
+    "sys": "SOCIAL"
+  },
+  {
+    "pkg": "com.discord",
+    "label": "Discord",
+    "expected": "people_calls",
+    "sys": "SOCIAL"
+  },
+  {
+    "pkg": "com.slack",
+    "label": "Slack",
+    "expected": "people_calls",
+    "sys": "PRODUCTIVITY"
+  },
+  {
+    "pkg": "com.microsoft.teams",
+    "label": "Microsoft Teams",
+    "expected": "people_calls",
+    "sys": "PRODUCTIVITY"
+  },
+  {
+    "pkg": "com.viber.voip",
+    "label": "Viber",
+    "expected": "people_calls",
+    "sys": "SOCIAL"
+  },
+  {
+    "pkg": "jp.naver.line.android",
+    "label": "LINE",
+    "expected": "people_calls",
+    "sys": "SOCIAL"
+  },
+  {
+    "pkg": "com.tencent.mm",
+    "label": "WeChat",
+    "expected": "people_calls",
+    "sys": "SOCIAL"
+  },
+  {
+    "pkg": "com.imo.android.imoim",
+    "label": "imo",
+    "expected": "people_calls",
+    "sys": "SOCIAL"
+  },
+  {
+    "pkg": "com.zoho.chat",
+    "label": "Zoho Cliq",
+    "expected": "people_calls",
+    "sys": "PRODUCTIVITY"
+  },
+  {
+    "pkg": "com.textra",
+    "label": "Textra SMS",
+    "expected": "people_calls",
+    "sms": true,
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "org.smssecure.smssecure",
+    "label": "Silence SMS",
+    "expected": "people_calls",
+    "sms": true,
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.samsung.android.messaging",
+    "label": "Samsung Messages",
+    "expected": "people_calls",
+    "sms": true,
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.google.android.apps.dynamite",
+    "label": "Google Chat",
+    "expected": "people_calls",
+    "sys": "PRODUCTIVITY"
+  },
+  {
+    "pkg": "im.vector.app",
+    "label": "Element",
+    "expected": "people_calls",
+    "sys": "SOCIAL"
+  },
+  {
+    "pkg": "com.arattai.app",
+    "label": "Arattai",
+    "expected": "people_calls",
+    "sys": "SOCIAL"
+  },
+  {
+    "pkg": "com.google.android.dialer",
+    "label": "Phone by Google",
+    "expected": "people_calls",
+    "dial": true,
+    "defaultDialer": true,
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.truecaller",
+    "label": "Truecaller",
+    "expected": "people_calls",
+    "dial": true,
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.google.android.apps.tachyon",
+    "label": "Google Meet",
+    "expected": "people_calls",
+    "sys": "SOCIAL"
+  },
+  {
+    "pkg": "us.zoom.videomeetings",
+    "label": "Zoom",
+    "expected": "people_calls",
+    "sys": "PRODUCTIVITY"
+  },
+  {
+    "pkg": "com.skype.raider",
+    "label": "Skype",
+    "expected": "people_calls",
+    "sys": "SOCIAL"
+  },
+  {
+    "pkg": "com.cisco.webex.meetings",
+    "label": "Webex",
+    "expected": "people_calls",
+    "sys": "PRODUCTIVITY"
+  },
+  {
+    "pkg": "com.samsung.android.dialer",
+    "label": "Samsung Phone",
+    "expected": "people_calls",
+    "dial": true,
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.android.dialer",
+    "label": "AOSP Dialer",
+    "expected": "people_calls",
+    "dial": true,
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.jio.join",
+    "label": "JioCall",
+    "expected": "people_calls",
+    "dial": true,
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.odialer",
+    "label": "ODialer",
+    "expected": "people_calls",
+    "dial": true,
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.hb.dialer.free",
+    "label": "True Phone",
+    "expected": "people_calls",
+    "dial": true,
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.drupe.app",
+    "label": "drupe",
+    "expected": "people_calls",
+    "dial": true,
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.callapp.contacts",
+    "label": "CallApp",
+    "expected": "people_calls",
+    "dial": true,
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.hiya.star",
+    "label": "Hiya",
+    "expected": "people_calls",
+    "callScreening": true,
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.zoho.meeting",
+    "label": "Zoho Meeting",
+    "expected": "people_calls",
+    "sys": "PRODUCTIVITY"
+  },
+  {
+    "pkg": "com.ringcentral.android",
+    "label": "RingCentral",
+    "expected": "people_calls",
+    "sys": "PRODUCTIVITY"
+  },
+  {
+    "pkg": "com.vonage.TimeToCall",
+    "label": "Vonage",
+    "expected": "people_calls",
+    "dial": true,
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.airtel.airtelcall",
+    "label": "Airtel Calling",
+    "expected": "people_calls",
+    "dial": true,
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.simplemobiletools.dialer",
+    "label": "Simple Dialer",
+    "expected": "people_calls",
+    "dial": true,
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "org.fossify.phone",
+    "label": "Fossify Phone",
+    "expected": "people_calls",
+    "dial": true,
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.google.android.gm",
+    "label": "Gmail",
+    "expected": "email_work",
+    "mailto": true,
+    "sys": "PRODUCTIVITY"
+  },
+  {
+    "pkg": "com.microsoft.office.outlook",
+    "label": "Outlook",
+    "expected": "email_work",
+    "mailto": true,
+    "sys": "PRODUCTIVITY"
+  },
+  {
+    "pkg": "com.yahoo.mobile.client.android.mail",
+    "label": "Yahoo Mail",
+    "expected": "email_work",
+    "mailto": true,
+    "sys": "PRODUCTIVITY"
+  },
+  {
+    "pkg": "ch.protonmail.android",
+    "label": "Proton Mail",
+    "expected": "email_work",
+    "mailto": true,
+    "sys": "PRODUCTIVITY"
+  },
+  {
+    "pkg": "com.zoho.mail",
+    "label": "Zoho Mail",
+    "expected": "email_work",
+    "mailto": true,
+    "sys": "PRODUCTIVITY"
+  },
+  {
+    "pkg": "com.readdle.spark",
+    "label": "Spark Mail",
+    "expected": "email_work",
+    "mailto": true,
+    "sys": "PRODUCTIVITY"
+  },
+  {
+    "pkg": "me.bluemail.mail",
+    "label": "BlueMail",
+    "expected": "email_work",
+    "mailto": true,
+    "sys": "PRODUCTIVITY"
+  },
+  {
+    "pkg": "com.fsck.k9",
+    "label": "K-9 Mail",
+    "expected": "email_work",
+    "mailto": true,
+    "sys": "PRODUCTIVITY"
+  },
+  {
+    "pkg": "net.thunderbird.android",
+    "label": "Thunderbird",
+    "expected": "email_work",
+    "mailto": true,
+    "sys": "PRODUCTIVITY"
+  },
+  {
+    "pkg": "com.samsung.android.email.provider",
+    "label": "Samsung Email",
+    "expected": "email_work",
+    "mailto": true,
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.rediff.entmail.and",
+    "label": "Rediffmail Pro",
+    "expected": "email_work",
+    "mailto": true,
+    "sys": "PRODUCTIVITY"
+  },
+  {
+    "pkg": "com.fastmail.app",
+    "label": "Fastmail",
+    "expected": "email_work",
+    "mailto": true,
+    "sys": "PRODUCTIVITY"
+  },
+  {
+    "pkg": "de.tutao.tutanota",
+    "label": "Tuta Mail",
+    "expected": "email_work",
+    "mailto": true,
+    "sys": "PRODUCTIVITY"
+  },
+  {
+    "pkg": "com.easilydo.mail",
+    "label": "Edison Mail",
+    "expected": "email_work",
+    "mailto": true,
+    "sys": "PRODUCTIVITY"
+  },
+  {
+    "pkg": "org.kman.AquaMail",
+    "label": "Aqua Mail",
+    "expected": "email_work",
+    "mailto": true,
+    "sys": "PRODUCTIVITY"
+  },
+  {
+    "pkg": "com.my.mail",
+    "label": "myMail",
+    "expected": "email_work",
+    "mailto": true,
+    "sys": "PRODUCTIVITY"
+  },
+  {
+    "pkg": "com.google.android.gm.lite",
+    "label": "Gmail Go",
+    "expected": "email_work",
+    "mailto": true,
+    "sys": "PRODUCTIVITY"
+  },
+  {
+    "pkg": "ru.yandex.mail",
+    "label": "Yandex Mail",
+    "expected": "email_work",
+    "mailto": true,
+    "sys": "PRODUCTIVITY"
+  },
+  {
+    "pkg": "com.appgenix.bizmail",
+    "label": "Biz Mail",
+    "expected": "email_work",
+    "mailto": true,
+    "sys": "PRODUCTIVITY"
+  },
+  {
+    "pkg": "com.cloudmagic.mail",
+    "label": "Newton Mail",
+    "expected": "email_work",
+    "mailto": true,
+    "sys": "PRODUCTIVITY"
+  },
+  {
+    "pkg": "com.google.android.youtube",
+    "label": "YouTube",
+    "expected": "social_media",
+    "sys": "VIDEO"
+  },
+  {
+    "pkg": "com.netflix.mediaclient",
+    "label": "Netflix",
+    "expected": "social_media",
+    "sys": "VIDEO"
+  },
+  {
+    "pkg": "in.startv.hotstar",
+    "label": "JioHotstar",
+    "expected": "social_media",
+    "sys": "VIDEO"
+  },
+  {
+    "pkg": "com.amazon.avod.thirdpartyclient",
+    "label": "Prime Video",
+    "expected": "social_media",
+    "sys": "VIDEO"
+  },
+  {
+    "pkg": "com.sonyliv",
+    "label": "SonyLIV",
+    "expected": "social_media",
+    "sys": "VIDEO"
+  },
+  {
+    "pkg": "com.graymatrix.did",
+    "label": "ZEE5",
+    "expected": "social_media",
+    "sys": "VIDEO"
+  },
+  {
+    "pkg": "com.mxtech.videoplayer.ad",
+    "label": "MX Player",
+    "expected": "social_media",
+    "sys": "VIDEO"
+  },
+  {
+    "pkg": "com.spotify.music",
+    "label": "Spotify",
+    "expected": "social_media",
+    "sys": "AUDIO"
+  },
+  {
+    "pkg": "com.jio.media.jiobeats",
+    "label": "JioSaavn",
+    "expected": "social_media",
+    "sys": "AUDIO"
+  },
+  {
+    "pkg": "com.gaana",
+    "label": "Gaana",
+    "expected": "social_media",
+    "sys": "AUDIO"
+  },
+  {
+    "pkg": "com.google.android.apps.youtube.music",
+    "label": "YouTube Music",
+    "expected": "social_media",
+    "sys": "AUDIO"
+  },
+  {
+    "pkg": "com.radio.pocketfm",
+    "label": "Pocket FM",
+    "expected": "social_media",
+    "sys": "AUDIO"
+  },
+  {
+    "pkg": "com.vlv.aravali",
+    "label": "Kuku FM",
+    "expected": "social_media",
+    "sys": "AUDIO"
+  },
+  {
+    "pkg": "tv.accedo.airtel.wynk",
+    "label": "Airtel Xstream Play",
+    "expected": "social_media",
+    "sys": "VIDEO"
+  },
+  {
+    "pkg": "com.jio.jioplay.tv",
+    "label": "JioTV",
+    "expected": "social_media",
+    "sys": "VIDEO"
+  },
+  {
+    "pkg": "com.bt.bms",
+    "label": "BookMyShow",
+    "expected": "social_media",
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.application.zomato.district",
+    "label": "District",
+    "expected": "social_media",
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.fancode",
+    "label": "FanCode",
+    "expected": "social_media",
+    "sys": "VIDEO"
+  },
+  {
+    "pkg": "com.crunchyroll.crunchyroid",
+    "label": "Crunchyroll",
+    "expected": "social_media",
+    "sys": "VIDEO"
+  },
+  {
+    "pkg": "org.videolan.vlc",
+    "label": "VLC",
+    "expected": "social_media",
+    "sys": "VIDEO"
+  },
+  {
+    "pkg": "com.pubg.imobile",
+    "label": "BGMI",
+    "expected": "games",
+    "sys": "GAME"
+  },
+  {
+    "pkg": "com.dts.freefiremax",
+    "label": "Free Fire MAX",
+    "expected": "games",
+    "sys": "GAME"
+  },
+  {
+    "pkg": "com.ludo.king",
+    "label": "Ludo King",
+    "expected": "games",
+    "sys": "GAME"
+  },
+  {
+    "pkg": "com.activision.callofduty.shooter",
+    "label": "Call of Duty Mobile",
+    "expected": "games",
+    "sys": "GAME"
+  },
+  {
+    "pkg": "com.supercell.clashofclans",
+    "label": "Clash of Clans",
+    "expected": "games",
+    "sys": "GAME"
+  },
+  {
+    "pkg": "com.supercell.clashroyale",
+    "label": "Clash Royale",
+    "expected": "games",
+    "sys": "GAME"
+  },
+  {
+    "pkg": "com.supercell.brawlstars",
+    "label": "Brawl Stars",
+    "expected": "games",
+    "sys": "GAME"
+  },
+  {
+    "pkg": "com.king.candycrushsaga",
+    "label": "Candy Crush Saga",
+    "expected": "games",
+    "sys": "GAME"
+  },
+  {
+    "pkg": "com.kiloo.subwaysurf",
+    "label": "Subway Surfers",
+    "expected": "games",
+    "sys": "GAME"
+  },
+  {
+    "pkg": "com.dreamgames.royalmatch",
+    "label": "Royal Match",
+    "expected": "games",
+    "sys": "GAME"
+  },
+  {
+    "pkg": "com.roblox.client",
+    "label": "Roblox",
+    "expected": "games",
+    "sys": "GAME"
+  },
+  {
+    "pkg": "com.mojang.minecraftpe",
+    "label": "Minecraft",
+    "expected": "games",
+    "sys": "GAME"
+  },
+  {
+    "pkg": "com.imangi.templerun2",
+    "label": "Temple Run 2",
+    "expected": "games",
+    "sys": "GAME"
+  },
+  {
+    "pkg": "com.miniclip.eightballpool",
+    "label": "8 Ball Pool",
+    "expected": "games",
+    "sys": "GAME"
+  },
+  {
+    "pkg": "com.innersloth.spacemafia",
+    "label": "Among Us",
+    "expected": "games",
+    "sys": "GAME"
+  },
+  {
+    "pkg": "com.chess",
+    "label": "Chess.com",
+    "expected": "games",
+    "sys": "GAME"
+  },
+  {
+    "pkg": "com.ea.gp.fifamobile",
+    "label": "EA FC Mobile",
+    "expected": "games",
+    "sys": "GAME"
+  },
+  {
+    "pkg": "com.gameloft.android.ANMP.GloftA9HM",
+    "label": "Asphalt Legends",
+    "expected": "games",
+    "sys": "GAME"
+  },
+  {
+    "pkg": "com.nianticlabs.pokemongo",
+    "label": "Pokemon GO",
+    "expected": "games",
+    "sys": "GAME"
+  },
+  {
+    "pkg": "com.nautilus.realcricket",
+    "label": "Real Cricket 24",
+    "expected": "games",
+    "sys": "GAME"
+  },
+  {
+    "pkg": "com.nis.app",
+    "label": "Inshorts",
+    "expected": "news_tools",
+    "sys": "NEWS"
+  },
+  {
+    "pkg": "com.eterno",
+    "label": "Dailyhunt",
+    "expected": "news_tools",
+    "sys": "NEWS"
+  },
+  {
+    "pkg": "com.toi.reader.activities",
+    "label": "Times of India",
+    "expected": "news_tools",
+    "sys": "NEWS"
+  },
+  {
+    "pkg": "com.july.ndtv",
+    "label": "NDTV",
+    "expected": "news_tools",
+    "sys": "NEWS"
+  },
+  {
+    "pkg": "com.ak.ta.dainikbhaskar.activity",
+    "label": "Dainik Bhaskar",
+    "expected": "news_tools",
+    "sys": "NEWS"
+  },
+  {
+    "pkg": "com.bhaskar.english",
+    "label": "Bhaskar English",
+    "expected": "news_tools",
+    "sys": "NEWS"
+  },
+  {
+    "pkg": "com.mobstac.thehindu",
+    "label": "The Hindu",
+    "expected": "news_tools",
+    "sys": "NEWS"
+  },
+  {
+    "pkg": "com.ht.news",
+    "label": "Hindustan Times",
+    "expected": "news_tools",
+    "sys": "NEWS"
+  },
+  {
+    "pkg": "in.AajTak.headlines",
+    "label": "Aaj Tak",
+    "expected": "news_tools",
+    "sys": "NEWS"
+  },
+  {
+    "pkg": "com.divum.ibn",
+    "label": "News18",
+    "expected": "news_tools",
+    "sys": "NEWS"
+  },
+  {
+    "pkg": "com.org.AmarUjala.news",
+    "label": "Amar Ujala",
+    "expected": "news_tools",
+    "sys": "NEWS"
+  },
+  {
+    "pkg": "com.indianexpress.android",
+    "label": "Indian Express",
+    "expected": "news_tools",
+    "sys": "NEWS"
+  },
+  {
+    "pkg": "com.economictimes",
+    "label": "Economic Times",
+    "expected": "news_tools",
+    "sys": "NEWS"
+  },
+  {
+    "pkg": "com.livemint",
+    "label": "Mint",
+    "expected": "news_tools",
+    "sys": "NEWS"
+  },
+  {
+    "pkg": "com.google.android.apps.magazines",
+    "label": "Google News",
+    "expected": "news_tools",
+    "sys": "NEWS"
+  },
+  {
+    "pkg": "bbc.mobile.news.ww",
+    "label": "BBC News",
+    "expected": "news_tools",
+    "sys": "NEWS"
+  },
+  {
+    "pkg": "com.reuters.news",
+    "label": "Reuters",
+    "expected": "news_tools",
+    "sys": "NEWS"
+  },
+  {
+    "pkg": "com.cricbuzz.android",
+    "label": "Cricbuzz",
+    "expected": "news_tools",
+    "sys": "NEWS"
+  },
+  {
+    "pkg": "com.espn.score_center",
+    "label": "ESPN",
+    "expected": "news_tools",
+    "sys": "NEWS"
+  },
+  {
+    "pkg": "com.moneycontrol.handheld",
+    "label": "Moneycontrol",
+    "expected": "news_tools",
+    "sys": "NEWS"
+  },
+  {
+    "pkg": "com.google.android.apps.docs",
+    "label": "Google Drive",
+    "expected": "email_work",
+    "sys": "PRODUCTIVITY"
+  },
+  {
+    "pkg": "com.google.android.apps.docs.editors.docs",
+    "label": "Google Docs",
+    "expected": "email_work",
+    "sys": "PRODUCTIVITY"
+  },
+  {
+    "pkg": "com.google.android.apps.docs.editors.sheets",
+    "label": "Google Sheets",
+    "expected": "email_work",
+    "sys": "PRODUCTIVITY"
+  },
+  {
+    "pkg": "com.microsoft.office.officehubrow",
+    "label": "Microsoft 365",
+    "expected": "email_work",
+    "sys": "PRODUCTIVITY"
+  },
+  {
+    "pkg": "com.microsoft.office.word",
+    "label": "Microsoft Word",
+    "expected": "email_work",
+    "sys": "PRODUCTIVITY"
+  },
+  {
+    "pkg": "com.microsoft.office.excel",
+    "label": "Microsoft Excel",
+    "expected": "email_work",
+    "sys": "PRODUCTIVITY"
+  },
+  {
+    "pkg": "com.adobe.reader",
+    "label": "Adobe Acrobat",
+    "expected": "email_work",
+    "sys": "PRODUCTIVITY"
+  },
+  {
+    "pkg": "com.adobe.scan.android",
+    "label": "Adobe Scan",
+    "expected": "email_work",
+    "sys": "PRODUCTIVITY"
+  },
+  {
+    "pkg": "notion.id",
+    "label": "Notion",
+    "expected": "email_work",
+    "sys": "PRODUCTIVITY"
+  },
+  {
+    "pkg": "md.obsidian",
+    "label": "Obsidian",
+    "expected": "email_work",
+    "sys": "PRODUCTIVITY"
+  },
+  {
+    "pkg": "com.todoist",
+    "label": "Todoist",
+    "expected": "email_work",
+    "sys": "PRODUCTIVITY"
+  },
+  {
+    "pkg": "com.ticktick.task",
+    "label": "TickTick",
+    "expected": "email_work",
+    "sys": "PRODUCTIVITY"
+  },
+  {
+    "pkg": "com.google.android.keep",
+    "label": "Google Keep",
+    "expected": "email_work",
+    "sys": "PRODUCTIVITY"
+  },
+  {
+    "pkg": "com.canva.editor",
+    "label": "Canva",
+    "expected": "email_work",
+    "sys": "PRODUCTIVITY"
+  },
+  {
+    "pkg": "com.dropbox.android",
+    "label": "Dropbox",
+    "expected": "email_work",
+    "sys": "PRODUCTIVITY"
+  },
+  {
+    "pkg": "com.evernote",
+    "label": "Evernote",
+    "expected": "email_work",
+    "sys": "PRODUCTIVITY"
+  },
+  {
+    "pkg": "com.asana.app",
+    "label": "Asana",
+    "expected": "email_work",
+    "sys": "PRODUCTIVITY"
+  },
+  {
+    "pkg": "com.trello",
+    "label": "Trello",
+    "expected": "email_work",
+    "sys": "PRODUCTIVITY"
+  },
+  {
+    "pkg": "com.openai.chatgpt",
+    "label": "ChatGPT",
+    "expected": "email_work",
+    "sys": "PRODUCTIVITY"
+  },
+  {
+    "pkg": "com.google.android.apps.bard",
+    "label": "Gemini",
+    "expected": "email_work",
+    "sys": "PRODUCTIVITY"
+  },
+  {
+    "pkg": "com.google.android.apps.maps",
+    "label": "Google Maps",
+    "expected": "news_tools",
+    "sys": "MAPS"
+  },
+  {
+    "pkg": "com.ubercab",
+    "label": "Uber",
+    "expected": "news_tools",
+    "sys": "MAPS"
+  },
+  {
+    "pkg": "com.olacabs.customer",
+    "label": "Ola",
+    "expected": "news_tools",
+    "sys": "MAPS"
+  },
+  {
+    "pkg": "com.rapido.passenger",
+    "label": "Rapido",
+    "expected": "news_tools",
+    "sys": "MAPS"
+  },
+  {
+    "pkg": "in.juspay.nammayatri",
+    "label": "Namma Yatri",
+    "expected": "news_tools",
+    "sys": "MAPS"
+  },
+  {
+    "pkg": "com.makemytrip",
+    "label": "MakeMyTrip",
+    "expected": "news_tools",
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.goibibo",
+    "label": "Goibibo",
+    "expected": "news_tools",
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "cris.org.in.prs.ima",
+    "label": "IRCTC Rail Connect",
+    "expected": "news_tools",
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "in.redbus.android",
+    "label": "redBus",
+    "expected": "news_tools",
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.ixigo.train.ixitrain",
+    "label": "ixigo Trains",
+    "expected": "news_tools",
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.confirmtkt.lite",
+    "label": "ConfirmTkt",
+    "expected": "news_tools",
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.whereismytrain.android",
+    "label": "Where is my Train",
+    "expected": "news_tools",
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.railyatri.in.mobile",
+    "label": "RailYatri",
+    "expected": "news_tools",
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.booking",
+    "label": "Booking.com",
+    "expected": "news_tools",
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.airbnb.android",
+    "label": "Airbnb",
+    "expected": "news_tools",
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.oyo.consumer",
+    "label": "OYO",
+    "expected": "news_tools",
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.cleartrip.android",
+    "label": "Cleartrip",
+    "expected": "news_tools",
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.agoda.mobile.consumer",
+    "label": "Agoda",
+    "expected": "news_tools",
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.yatra.base",
+    "label": "Yatra",
+    "expected": "news_tools",
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.waze",
+    "label": "Waze",
+    "expected": "news_tools",
+    "sys": "MAPS"
+  },
+  {
+    "pkg": "com.aranoah.healthkart.plus",
+    "label": "Tata 1mg",
+    "expected": "news_tools",
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.apollo.patientapp",
+    "label": "Apollo 247",
+    "expected": "news_tools",
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.practo.fabric",
+    "label": "Practo",
+    "expected": "news_tools",
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.phonegap.rxpal",
+    "label": "PharmEasy",
+    "expected": "news_tools",
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.NetmedsMarketplace.Netmeds",
+    "label": "Netmeds",
+    "expected": "news_tools",
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "fit.cure.android",
+    "label": "cult.fit",
+    "expected": "news_tools",
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.healthifyme.basic",
+    "label": "Healthify",
+    "expected": "news_tools",
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.strava",
+    "label": "Strava",
+    "expected": "news_tools",
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.noisefit",
+    "label": "NoiseFit",
+    "expected": "news_tools",
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.coveiot.android.boat",
+    "label": "boAt Crest",
+    "expected": "news_tools",
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.google.android.apps.fitness",
+    "label": "Google Fit",
+    "expected": "news_tools",
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.sec.android.app.shealth",
+    "label": "Samsung Health",
+    "expected": "news_tools",
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.fitbit.FitbitMobile",
+    "label": "Fitbit",
+    "expected": "news_tools",
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.myfitnesspal.android",
+    "label": "MyFitnessPal",
+    "expected": "news_tools",
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.calm.android",
+    "label": "Calm",
+    "expected": "news_tools",
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.getsomeheadspace.android",
+    "label": "Headspace",
+    "expected": "news_tools",
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "org.iggymedia.periodtracker",
+    "label": "Flo",
+    "expected": "news_tools",
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.nike.plusgps",
+    "label": "Nike Run Club",
+    "expected": "news_tools",
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.xiaomi.hm.health",
+    "label": "Zepp Life",
+    "expected": "news_tools",
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.garmin.android.apps.connectmobile",
+    "label": "Garmin Connect",
+    "expected": "news_tools",
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.digilocker.android",
+    "label": "DigiLocker",
+    "expected": "news_tools",
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "in.gov.umang.negd.g2c",
+    "label": "UMANG",
+    "expected": "news_tools",
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "in.gov.uidai.mAadhaarPlus",
+    "label": "mAadhaar",
+    "expected": "news_tools",
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.jio.myjio",
+    "label": "MyJio",
+    "expected": "news_tools",
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.myairtelapp",
+    "label": "Airtel Thanks",
+    "expected": "news_tools",
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.mventus.selfcare.activity",
+    "label": "Vi",
+    "expected": "news_tools",
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.google.android.apps.nbu.files",
+    "label": "Files by Google",
+    "expected": "news_tools",
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.google.android.apps.authenticator2",
+    "label": "Google Authenticator",
+    "expected": "money_security",
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.authy.authy",
+    "label": "Authy",
+    "expected": "money_security",
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.google.ar.lens",
+    "label": "Google Lens",
+    "expected": "news_tools",
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.google.android.apps.translate",
+    "label": "Google Translate",
+    "expected": "news_tools",
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.google.android.calculator",
+    "label": "Calculator",
+    "expected": "news_tools",
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.x8bit.bitwarden",
+    "label": "Bitwarden",
+    "expected": "money_security",
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.protonvpn.android",
+    "label": "Proton VPN",
+    "expected": "news_tools",
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "org.zwanoo.android.speedtest",
+    "label": "Speedtest",
+    "expected": "news_tools",
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.google.android.apps.chromecast.app",
+    "label": "Google Home",
+    "expected": "news_tools",
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.google.android.apps.photos",
+    "label": "Google Photos",
+    "expected": "news_tools",
+    "sys": "IMAGE"
+  },
+  {
+    "pkg": "com.android.vending",
+    "label": "Google Play Store",
+    "expected": "news_tools",
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.android.chrome",
+    "label": "Chrome",
+    "expected": "news_tools",
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "org.mozilla.firefox",
+    "label": "Firefox",
+    "expected": "news_tools",
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.google.android.deskclock",
+    "label": "Google Clock",
+    "expected": "email_work",
+    "defaultAlarm": true,
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.google.android.calendar",
+    "label": "Google Calendar",
+    "expected": "email_work",
+    "sys": "PRODUCTIVITY"
+  },
+  {
+    "pkg": "com.sec.android.app.clockpackage",
+    "label": "Samsung Clock",
+    "expected": "email_work",
+    "defaultAlarm": true,
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.samsung.android.calendar",
+    "label": "Samsung Calendar",
+    "expected": "email_work",
+    "sys": "PRODUCTIVITY"
+  },
+  {
+    "pkg": "droom.sleepIfUCan",
+    "label": "Alarmy",
+    "expected": "email_work",
+    "defaultAlarm": true,
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.urbandroid.sleep",
+    "label": "Sleep as Android",
+    "expected": "email_work",
+    "defaultAlarm": true,
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.amdroidalarmclock.amdroid",
+    "label": "AMdroid",
+    "expected": "email_work",
+    "defaultAlarm": true,
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.alarmclock.xtreme.free",
+    "label": "Alarm Clock Xtreme",
+    "expected": "email_work",
+    "defaultAlarm": true,
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.better.alarm",
+    "label": "Simple Alarm Clock",
+    "expected": "email_work",
+    "defaultAlarm": true,
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.simplemobiletools.clock",
+    "label": "Simple Clock",
+    "expected": "email_work",
+    "defaultAlarm": true,
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "org.fossify.clock",
+    "label": "Fossify Clock",
+    "expected": "email_work",
+    "defaultAlarm": true,
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "org.fossify.calendar",
+    "label": "Fossify Calendar",
+    "expected": "email_work",
+    "sys": "PRODUCTIVITY"
+  },
+  {
+    "pkg": "com.proton.calendar",
+    "label": "Proton Calendar",
+    "expected": "email_work",
+    "sys": "PRODUCTIVITY"
+  },
+  {
+    "pkg": "com.digibites.calendar",
+    "label": "DigiCal",
+    "expected": "email_work",
+    "sys": "PRODUCTIVITY"
+  },
+  {
+    "pkg": "com.appgenix.bizcal",
+    "label": "Business Calendar 2",
+    "expected": "email_work",
+    "sys": "PRODUCTIVITY"
+  },
+  {
+    "pkg": "works.jubilee.timetree",
+    "label": "TimeTree",
+    "expected": "email_work",
+    "sys": "PRODUCTIVITY"
+  },
+  {
+    "pkg": "com.microsoft.appmanager.calendar",
+    "label": "Outlook Calendar",
+    "expected": "email_work",
+    "sys": "PRODUCTIVITY"
+  },
+  {
+    "pkg": "com.anydo.cal",
+    "label": "Any.do Calendar",
+    "expected": "email_work",
+    "sys": "PRODUCTIVITY"
+  },
+  {
+    "pkg": "net.daylio.calendar",
+    "label": "Daylio",
+    "expected": "email_work",
+    "sys": "UNDEFINED"
+  },
+  {
+    "pkg": "com.zoho.calendar",
+    "label": "Zoho Calendar",
+    "expected": "email_work",
+    "sys": "PRODUCTIVITY"
+  }
+]

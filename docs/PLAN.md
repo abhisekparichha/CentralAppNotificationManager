@@ -51,20 +51,26 @@ These platform limits drive the architecture.
 
 ### 4.1 App inventory and categorization
 
-**Categories (editable, and users can add their own):**
-Banking & Finance · Shopping & Grocery · Food Delivery · Social Media · Messaging · **Calling** · Email · Entertainment & Video · Games · News · Productivity & Work · Travel & Maps · Health · Utilities · Other
+**Core categories (capped at 7, grouped by notification behavior rather than Play Store genre):**
+1. **People & calls** *(Protected · always allowed)* — Messaging, SMS, Dialer, Video calls
+2. **Money & security** *(Protected OTPs · default Allow)* — Banking, UPI, Investments, Authenticators
+3. **Email & work** *(Default Allow · quiet-hours friendly)* — Email, Productivity, Calendar & Clock *(alarms remain un-blockable via `CATEGORY_ALARM`)*
+4. **Shopping & orders** *(Digest / promo-friendly)* — Shopping, Grocery, Food delivery
+5. **Social & media** *(Feed nudge-eligible)* — Social media, Video, Audio, Entertainment
+6. **Games** — Games (`CATEGORY_GAME`)
+7. **News & daily tools** — News, Travel & maps, Health, Utilities
 
-There is also one **smart category**, **🔊 Noisy Apps**. Its members are calculated automatically, and an app in it also stays in its normal category (see §4.6).
+**Plus:** **`Other`** (hidden unless at least one app is uncategorized) and one **smart category**, **Noisy Apps** (members calculated automatically from behavior; see §4.6).
 
 **Classifier pipeline** (the first match wins):
 1. **User override.** The user moved the app themselves. This always wins.
-2. **Bundled curated map.** A JSON file mapping `packageName → category` for the top ~1,000 apps, with lists per region (for example `com.phonepe.app`, `net.one97.paytm`, `com.sbi.lotusintouch` → Banking; `com.flipkart.android`, `com.grofers.customerapp`, `com.zeptoconsumerapp` → Shopping; `com.whatsapp`, `org.telegram.messenger`, `org.thoughtcrime.securesms` → Messaging; `com.instagram.android`, `com.zhiliaoapp.musically` → Social). It ships with app updates.
-3. **Capability signals.** These come from `<queries>`-declared intents and roles: handles `upi://` → Banking & Finance; handles `smsto:` / `ACTION_SENDTO`, or is the default SMS app (`Telephony.Sms.getDefaultSmsPackage`) → Messaging; handles `tel:` / `ACTION_DIAL`, or holds the dialer role → Calling; handles `mailto:` → Email.
-4. **`ApplicationInfo.category`.** SOCIAL → Social, VIDEO/AUDIO → Entertainment, GAME → Games, NEWS → News, MAPS → Travel, PRODUCTIVITY → Productivity.
-5. **Package-name keywords.** `bank|pay|upi|wallet|finance` → Banking; `shop|mart|cart|store|grocery` → Shopping; `chat|messenger` → Messaging.
-6. Fallback: **Other.** This shows an "Uncategorized: review" prompt.
+2. **Bundled curated map.** A JSON file mapping `packageName → category` for top regional/global apps with `notificationDriven` flags.
+3. **Capability signals.** From `<queries>`-declared intents and roles: handles `tel:` / `ACTION_DIAL` / `smsto:` / `ACTION_SENDTO` or dialer/SMS role → People & calls; handles `upi://` → Money & security; handles `mailto:` or default alarm → Email & work.
+4. **`ApplicationInfo.category`.** Maps almost 1:1 into the 7 buckets: `SOCIAL`/`VIDEO`/`AUDIO` → Social & media, `GAME` → Games, `PRODUCTIVITY` → Email & work, `NEWS`/`MAPS`/`IMAGE` → News & daily tools.
+5. **Generic package-name keywords.** Strictly generic domain tokens (no brand names).
+6. Fallback: **Other.** Shown only when non-empty with a quick 7-choice review picker.
 
-The app listens for `ACTION_PACKAGE_ADDED/REMOVED` and classifies new installs automatically. It then posts an optional prompt: "Zepto was added to Shopping & Grocery. Mute it?"
+The app listens for `ACTION_PACKAGE_ADDED/REMOVED` and classifies new installs automatically. It then posts an optional prompt: "Zepto was added to Shopping & orders. Mute it?"
 
 ### 4.2 Notification control
 

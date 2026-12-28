@@ -1,0 +1,1532 @@
+[
+  {
+    "packageName": "ch.protonmail.android",
+    "categoryId": "email_work",
+    "notificationDriven": true
+  },
+  {
+    "packageName": "com.adobe.reader",
+    "categoryId": "email_work",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.adobe.scan.android",
+    "categoryId": "email_work",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.alarmclock.xtreme.free",
+    "categoryId": "email_work",
+    "notificationDriven": true
+  },
+  {
+    "packageName": "com.amdroidalarmclock.amdroid",
+    "categoryId": "email_work",
+    "notificationDriven": true
+  },
+  {
+    "packageName": "com.anydo.cal",
+    "categoryId": "email_work",
+    "notificationDriven": true
+  },
+  {
+    "packageName": "com.appgenix.bizcal",
+    "categoryId": "email_work",
+    "notificationDriven": true
+  },
+  {
+    "packageName": "com.appgenix.bizmail",
+    "categoryId": "email_work",
+    "notificationDriven": true
+  },
+  {
+    "packageName": "com.asana.app",
+    "categoryId": "email_work",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.better.alarm",
+    "categoryId": "email_work",
+    "notificationDriven": true
+  },
+  {
+    "packageName": "com.canva.editor",
+    "categoryId": "email_work",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.cloudmagic.mail",
+    "categoryId": "email_work",
+    "notificationDriven": true
+  },
+  {
+    "packageName": "com.digibites.calendar",
+    "categoryId": "email_work",
+    "notificationDriven": true
+  },
+  {
+    "packageName": "com.dropbox.android",
+    "categoryId": "email_work",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.easilydo.mail",
+    "categoryId": "email_work",
+    "notificationDriven": true
+  },
+  {
+    "packageName": "com.evernote",
+    "categoryId": "email_work",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.fastmail.app",
+    "categoryId": "email_work",
+    "notificationDriven": true
+  },
+  {
+    "packageName": "com.fsck.k9",
+    "categoryId": "email_work",
+    "notificationDriven": true
+  },
+  {
+    "packageName": "com.google.android.apps.bard",
+    "categoryId": "email_work",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.google.android.apps.docs",
+    "categoryId": "email_work",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.google.android.apps.docs.editors.docs",
+    "categoryId": "email_work",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.google.android.apps.docs.editors.sheets",
+    "categoryId": "email_work",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.google.android.calendar",
+    "categoryId": "email_work",
+    "notificationDriven": true
+  },
+  {
+    "packageName": "com.google.android.deskclock",
+    "categoryId": "email_work",
+    "notificationDriven": true
+  },
+  {
+    "packageName": "com.google.android.gm",
+    "categoryId": "email_work",
+    "notificationDriven": true
+  },
+  {
+    "packageName": "com.google.android.gm.lite",
+    "categoryId": "email_work",
+    "notificationDriven": true
+  },
+  {
+    "packageName": "com.google.android.keep",
+    "categoryId": "email_work",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.microsoft.appmanager.calendar",
+    "categoryId": "email_work",
+    "notificationDriven": true
+  },
+  {
+    "packageName": "com.microsoft.office.excel",
+    "categoryId": "email_work",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.microsoft.office.officehubrow",
+    "categoryId": "email_work",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.microsoft.office.outlook",
+    "categoryId": "email_work",
+    "notificationDriven": true
+  },
+  {
+    "packageName": "com.microsoft.office.word",
+    "categoryId": "email_work",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.my.mail",
+    "categoryId": "email_work",
+    "notificationDriven": true
+  },
+  {
+    "packageName": "com.openai.chatgpt",
+    "categoryId": "email_work",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.proton.calendar",
+    "categoryId": "email_work",
+    "notificationDriven": true
+  },
+  {
+    "packageName": "com.readdle.spark",
+    "categoryId": "email_work",
+    "notificationDriven": true
+  },
+  {
+    "packageName": "com.rediff.entmail.and",
+    "categoryId": "email_work",
+    "notificationDriven": true
+  },
+  {
+    "packageName": "com.samsung.android.calendar",
+    "categoryId": "email_work",
+    "notificationDriven": true
+  },
+  {
+    "packageName": "com.samsung.android.email.provider",
+    "categoryId": "email_work",
+    "notificationDriven": true
+  },
+  {
+    "packageName": "com.sec.android.app.clockpackage",
+    "categoryId": "email_work",
+    "notificationDriven": true
+  },
+  {
+    "packageName": "com.simplemobiletools.clock",
+    "categoryId": "email_work",
+    "notificationDriven": true
+  },
+  {
+    "packageName": "com.ticktick.task",
+    "categoryId": "email_work",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.todoist",
+    "categoryId": "email_work",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.trello",
+    "categoryId": "email_work",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.urbandroid.sleep",
+    "categoryId": "email_work",
+    "notificationDriven": true
+  },
+  {
+    "packageName": "com.yahoo.mobile.client.android.mail",
+    "categoryId": "email_work",
+    "notificationDriven": true
+  },
+  {
+    "packageName": "com.zoho.calendar",
+    "categoryId": "email_work",
+    "notificationDriven": true
+  },
+  {
+    "packageName": "com.zoho.mail",
+    "categoryId": "email_work",
+    "notificationDriven": true
+  },
+  {
+    "packageName": "de.tutao.tutanota",
+    "categoryId": "email_work",
+    "notificationDriven": true
+  },
+  {
+    "packageName": "droom.sleepIfUCan",
+    "categoryId": "email_work",
+    "notificationDriven": true
+  },
+  {
+    "packageName": "md.obsidian",
+    "categoryId": "email_work",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "me.bluemail.mail",
+    "categoryId": "email_work",
+    "notificationDriven": true
+  },
+  {
+    "packageName": "net.daylio.calendar",
+    "categoryId": "email_work",
+    "notificationDriven": true
+  },
+  {
+    "packageName": "net.thunderbird.android",
+    "categoryId": "email_work",
+    "notificationDriven": true
+  },
+  {
+    "packageName": "notion.id",
+    "categoryId": "email_work",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "org.fossify.calendar",
+    "categoryId": "email_work",
+    "notificationDriven": true
+  },
+  {
+    "packageName": "org.fossify.clock",
+    "categoryId": "email_work",
+    "notificationDriven": true
+  },
+  {
+    "packageName": "org.kman.AquaMail",
+    "categoryId": "email_work",
+    "notificationDriven": true
+  },
+  {
+    "packageName": "ru.yandex.mail",
+    "categoryId": "email_work",
+    "notificationDriven": true
+  },
+  {
+    "packageName": "works.jubilee.timetree",
+    "categoryId": "email_work",
+    "notificationDriven": true
+  },
+  {
+    "packageName": "com.activision.callofduty.shooter",
+    "categoryId": "games",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.chess",
+    "categoryId": "games",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.dreamgames.royalmatch",
+    "categoryId": "games",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.dts.freefiremax",
+    "categoryId": "games",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.ea.gp.fifamobile",
+    "categoryId": "games",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.gameloft.android.ANMP.GloftA9HM",
+    "categoryId": "games",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.imangi.templerun2",
+    "categoryId": "games",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.innersloth.spacemafia",
+    "categoryId": "games",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.kiloo.subwaysurf",
+    "categoryId": "games",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.king.candycrushsaga",
+    "categoryId": "games",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.ludo.king",
+    "categoryId": "games",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.miniclip.eightballpool",
+    "categoryId": "games",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.mojang.minecraftpe",
+    "categoryId": "games",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.nautilus.realcricket",
+    "categoryId": "games",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.nianticlabs.pokemongo",
+    "categoryId": "games",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.pubg.imobile",
+    "categoryId": "games",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.roblox.client",
+    "categoryId": "games",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.supercell.brawlstars",
+    "categoryId": "games",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.supercell.clashofclans",
+    "categoryId": "games",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.supercell.clashroyale",
+    "categoryId": "games",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.authy.authy",
+    "categoryId": "money_security",
+    "notificationDriven": true
+  },
+  {
+    "packageName": "com.axis.mobile",
+    "categoryId": "money_security",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.csam.icici.bank.imobile",
+    "categoryId": "money_security",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.dreamplug.androidapp",
+    "categoryId": "money_security",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.google.android.apps.authenticator2",
+    "categoryId": "money_security",
+    "notificationDriven": true
+  },
+  {
+    "packageName": "com.google.android.apps.nbu.paisa.user",
+    "categoryId": "money_security",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.hdfcbank.payzapp",
+    "categoryId": "money_security",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.kotak.bank.mobile",
+    "categoryId": "money_security",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.kotak811mobilebankingapp.instantsavingsupiscanandpayrecharge",
+    "categoryId": "money_security",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.msf.angelmobile",
+    "categoryId": "money_security",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.naviapp",
+    "categoryId": "money_security",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.nextbillion.groww",
+    "categoryId": "money_security",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.phonepe.app",
+    "categoryId": "money_security",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.policybazaar",
+    "categoryId": "money_security",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.postpe.app",
+    "categoryId": "money_security",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.sbi.lotusintouch",
+    "categoryId": "money_security",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.snapwork.hdfc",
+    "categoryId": "money_security",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.x8bit.bitwarden",
+    "categoryId": "money_security",
+    "notificationDriven": true
+  },
+  {
+    "packageName": "com.zerodha.kite3",
+    "categoryId": "money_security",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "in.upstox.app",
+    "categoryId": "money_security",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "money.super.payments",
+    "categoryId": "money_security",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "net.one97.paytm",
+    "categoryId": "money_security",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "org.altruist.BajajExperia",
+    "categoryId": "money_security",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "bbc.mobile.news.ww",
+    "categoryId": "news_tools",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.NetmedsMarketplace.Netmeds",
+    "categoryId": "news_tools",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.agoda.mobile.consumer",
+    "categoryId": "news_tools",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.airbnb.android",
+    "categoryId": "news_tools",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.ak.ta.dainikbhaskar.activity",
+    "categoryId": "news_tools",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.android.chrome",
+    "categoryId": "news_tools",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.android.vending",
+    "categoryId": "news_tools",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.apollo.patientapp",
+    "categoryId": "news_tools",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.aranoah.healthkart.plus",
+    "categoryId": "news_tools",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.bhaskar.english",
+    "categoryId": "news_tools",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.booking",
+    "categoryId": "news_tools",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.calm.android",
+    "categoryId": "news_tools",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.cleartrip.android",
+    "categoryId": "news_tools",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.confirmtkt.lite",
+    "categoryId": "news_tools",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.coveiot.android.boat",
+    "categoryId": "news_tools",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.cricbuzz.android",
+    "categoryId": "news_tools",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.digilocker.android",
+    "categoryId": "news_tools",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.divum.ibn",
+    "categoryId": "news_tools",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.economictimes",
+    "categoryId": "news_tools",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.espn.score_center",
+    "categoryId": "news_tools",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.eterno",
+    "categoryId": "news_tools",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.fitbit.FitbitMobile",
+    "categoryId": "news_tools",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.garmin.android.apps.connectmobile",
+    "categoryId": "news_tools",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.getsomeheadspace.android",
+    "categoryId": "news_tools",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.goibibo",
+    "categoryId": "news_tools",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.google.android.apps.chromecast.app",
+    "categoryId": "news_tools",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.google.android.apps.fitness",
+    "categoryId": "news_tools",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.google.android.apps.magazines",
+    "categoryId": "news_tools",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.google.android.apps.maps",
+    "categoryId": "news_tools",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.google.android.apps.nbu.files",
+    "categoryId": "news_tools",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.google.android.apps.photos",
+    "categoryId": "news_tools",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.google.android.apps.translate",
+    "categoryId": "news_tools",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.google.android.calculator",
+    "categoryId": "news_tools",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.google.ar.lens",
+    "categoryId": "news_tools",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.healthifyme.basic",
+    "categoryId": "news_tools",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.ht.news",
+    "categoryId": "news_tools",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.indianexpress.android",
+    "categoryId": "news_tools",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.ixigo.train.ixitrain",
+    "categoryId": "news_tools",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.jio.myjio",
+    "categoryId": "news_tools",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.july.ndtv",
+    "categoryId": "news_tools",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.livemint",
+    "categoryId": "news_tools",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.makemytrip",
+    "categoryId": "news_tools",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.mobstac.thehindu",
+    "categoryId": "news_tools",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.moneycontrol.handheld",
+    "categoryId": "news_tools",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.mventus.selfcare.activity",
+    "categoryId": "news_tools",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.myairtelapp",
+    "categoryId": "news_tools",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.myfitnesspal.android",
+    "categoryId": "news_tools",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.nike.plusgps",
+    "categoryId": "news_tools",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.nis.app",
+    "categoryId": "news_tools",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.noisefit",
+    "categoryId": "news_tools",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.olacabs.customer",
+    "categoryId": "news_tools",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.org.AmarUjala.news",
+    "categoryId": "news_tools",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.oyo.consumer",
+    "categoryId": "news_tools",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.phonegap.rxpal",
+    "categoryId": "news_tools",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.practo.fabric",
+    "categoryId": "news_tools",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.protonvpn.android",
+    "categoryId": "news_tools",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.railyatri.in.mobile",
+    "categoryId": "news_tools",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.rapido.passenger",
+    "categoryId": "news_tools",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.reuters.news",
+    "categoryId": "news_tools",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.sec.android.app.shealth",
+    "categoryId": "news_tools",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.strava",
+    "categoryId": "news_tools",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.toi.reader.activities",
+    "categoryId": "news_tools",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.ubercab",
+    "categoryId": "news_tools",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.waze",
+    "categoryId": "news_tools",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.whereismytrain.android",
+    "categoryId": "news_tools",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.xiaomi.hm.health",
+    "categoryId": "news_tools",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.yatra.base",
+    "categoryId": "news_tools",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "cris.org.in.prs.ima",
+    "categoryId": "news_tools",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "fit.cure.android",
+    "categoryId": "news_tools",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "in.AajTak.headlines",
+    "categoryId": "news_tools",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "in.gov.uidai.mAadhaarPlus",
+    "categoryId": "news_tools",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "in.gov.umang.negd.g2c",
+    "categoryId": "news_tools",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "in.juspay.nammayatri",
+    "categoryId": "news_tools",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "in.redbus.android",
+    "categoryId": "news_tools",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "org.iggymedia.periodtracker",
+    "categoryId": "news_tools",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "org.mozilla.firefox",
+    "categoryId": "news_tools",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "org.zwanoo.android.speedtest",
+    "categoryId": "news_tools",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.airtel.airtelcall",
+    "categoryId": "people_calls",
+    "notificationDriven": true
+  },
+  {
+    "packageName": "com.android.dialer",
+    "categoryId": "people_calls",
+    "notificationDriven": true
+  },
+  {
+    "packageName": "com.android.mms",
+    "categoryId": "people_calls",
+    "notificationDriven": true
+  },
+  {
+    "packageName": "com.arattai.app",
+    "categoryId": "people_calls",
+    "notificationDriven": true
+  },
+  {
+    "packageName": "com.callapp.contacts",
+    "categoryId": "people_calls",
+    "notificationDriven": true
+  },
+  {
+    "packageName": "com.cisco.webex.meetings",
+    "categoryId": "people_calls",
+    "notificationDriven": true
+  },
+  {
+    "packageName": "com.discord",
+    "categoryId": "people_calls",
+    "notificationDriven": true
+  },
+  {
+    "packageName": "com.drupe.app",
+    "categoryId": "people_calls",
+    "notificationDriven": true
+  },
+  {
+    "packageName": "com.facebook.mlite",
+    "categoryId": "people_calls",
+    "notificationDriven": true
+  },
+  {
+    "packageName": "com.facebook.orca",
+    "categoryId": "people_calls",
+    "notificationDriven": true
+  },
+  {
+    "packageName": "com.google.android.apps.dynamite",
+    "categoryId": "people_calls",
+    "notificationDriven": true
+  },
+  {
+    "packageName": "com.google.android.apps.messaging",
+    "categoryId": "people_calls",
+    "notificationDriven": true
+  },
+  {
+    "packageName": "com.google.android.apps.tachyon",
+    "categoryId": "people_calls",
+    "notificationDriven": true
+  },
+  {
+    "packageName": "com.google.android.dialer",
+    "categoryId": "people_calls",
+    "notificationDriven": true
+  },
+  {
+    "packageName": "com.hb.dialer.free",
+    "categoryId": "people_calls",
+    "notificationDriven": true
+  },
+  {
+    "packageName": "com.hiya.star",
+    "categoryId": "people_calls",
+    "notificationDriven": true
+  },
+  {
+    "packageName": "com.imo.android.imoim",
+    "categoryId": "people_calls",
+    "notificationDriven": true
+  },
+  {
+    "packageName": "com.jio.join",
+    "categoryId": "people_calls",
+    "notificationDriven": true
+  },
+  {
+    "packageName": "com.microsoft.android.smsorganizer",
+    "categoryId": "people_calls",
+    "notificationDriven": true
+  },
+  {
+    "packageName": "com.microsoft.teams",
+    "categoryId": "people_calls",
+    "notificationDriven": true
+  },
+  {
+    "packageName": "com.moez.QKSMS",
+    "categoryId": "people_calls",
+    "notificationDriven": true
+  },
+  {
+    "packageName": "com.odialer",
+    "categoryId": "people_calls",
+    "notificationDriven": true
+  },
+  {
+    "packageName": "com.ringcentral.android",
+    "categoryId": "people_calls",
+    "notificationDriven": true
+  },
+  {
+    "packageName": "com.samsung.android.dialer",
+    "categoryId": "people_calls",
+    "notificationDriven": true
+  },
+  {
+    "packageName": "com.samsung.android.messaging",
+    "categoryId": "people_calls",
+    "notificationDriven": true
+  },
+  {
+    "packageName": "com.simplemobiletools.dialer",
+    "categoryId": "people_calls",
+    "notificationDriven": true
+  },
+  {
+    "packageName": "com.skype.raider",
+    "categoryId": "people_calls",
+    "notificationDriven": true
+  },
+  {
+    "packageName": "com.slack",
+    "categoryId": "people_calls",
+    "notificationDriven": true
+  },
+  {
+    "packageName": "com.tencent.mm",
+    "categoryId": "people_calls",
+    "notificationDriven": true
+  },
+  {
+    "packageName": "com.textra",
+    "categoryId": "people_calls",
+    "notificationDriven": true
+  },
+  {
+    "packageName": "com.truecaller",
+    "categoryId": "people_calls",
+    "notificationDriven": true
+  },
+  {
+    "packageName": "com.viber.voip",
+    "categoryId": "people_calls",
+    "notificationDriven": true
+  },
+  {
+    "packageName": "com.vonage.TimeToCall",
+    "categoryId": "people_calls",
+    "notificationDriven": true
+  },
+  {
+    "packageName": "com.whatsapp",
+    "categoryId": "people_calls",
+    "notificationDriven": true
+  },
+  {
+    "packageName": "com.whatsapp.w4b",
+    "categoryId": "people_calls",
+    "notificationDriven": true
+  },
+  {
+    "packageName": "com.zoho.chat",
+    "categoryId": "people_calls",
+    "notificationDriven": true
+  },
+  {
+    "packageName": "com.zoho.meeting",
+    "categoryId": "people_calls",
+    "notificationDriven": true
+  },
+  {
+    "packageName": "im.vector.app",
+    "categoryId": "people_calls",
+    "notificationDriven": true
+  },
+  {
+    "packageName": "jp.naver.line.android",
+    "categoryId": "people_calls",
+    "notificationDriven": true
+  },
+  {
+    "packageName": "org.fossify.messages",
+    "categoryId": "people_calls",
+    "notificationDriven": true
+  },
+  {
+    "packageName": "org.fossify.phone",
+    "categoryId": "people_calls",
+    "notificationDriven": true
+  },
+  {
+    "packageName": "org.smssecure.smssecure",
+    "categoryId": "people_calls",
+    "notificationDriven": true
+  },
+  {
+    "packageName": "org.telegram.messenger",
+    "categoryId": "people_calls",
+    "notificationDriven": true
+  },
+  {
+    "packageName": "org.thoughtcrime.securesms",
+    "categoryId": "people_calls",
+    "notificationDriven": true
+  },
+  {
+    "packageName": "org.thunderdog.challegram",
+    "categoryId": "people_calls",
+    "notificationDriven": true
+  },
+  {
+    "packageName": "us.zoom.videomeetings",
+    "categoryId": "people_calls",
+    "notificationDriven": true
+  },
+  {
+    "packageName": "app.mycountrydelight.in.countrydelight",
+    "categoryId": "shopping_orders",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.Dominos",
+    "categoryId": "shopping_orders",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.application.zomato",
+    "categoryId": "shopping_orders",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.barbequenation.app",
+    "categoryId": "shopping_orders",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.behrouzbiryani.app",
+    "categoryId": "shopping_orders",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.bigbasket.mobileapp",
+    "categoryId": "shopping_orders",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.burgerking.android",
+    "categoryId": "shopping_orders",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.chaayos.app",
+    "categoryId": "shopping_orders",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.done.faasos",
+    "categoryId": "shopping_orders",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.eatclub.customer",
+    "categoryId": "shopping_orders",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.eazydiner",
+    "categoryId": "shopping_orders",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.fc.firstcry",
+    "categoryId": "shopping_orders",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.flipkart.android",
+    "categoryId": "shopping_orders",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.flipkart.shopsy",
+    "categoryId": "shopping_orders",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.freshmenu",
+    "categoryId": "shopping_orders",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.grofers.customerapp",
+    "categoryId": "shopping_orders",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.haldirams.app",
+    "categoryId": "shopping_orders",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.il.mcdelivery",
+    "categoryId": "shopping_orders",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.jpl.jiomart",
+    "categoryId": "shopping_orders",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.lenskart.app",
+    "categoryId": "shopping_orders",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.magicpin.local",
+    "categoryId": "shopping_orders",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.manash.purplle",
+    "categoryId": "shopping_orders",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.meesho.supply",
+    "categoryId": "shopping_orders",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.myntra.android",
+    "categoryId": "shopping_orders",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.nykaa.app",
+    "categoryId": "shopping_orders",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.olx.southasia",
+    "categoryId": "shopping_orders",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.ovenstory.app",
+    "categoryId": "shopping_orders",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.pizzahut.india",
+    "categoryId": "shopping_orders",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.poncho",
+    "categoryId": "shopping_orders",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.ril.ajio",
+    "categoryId": "shopping_orders",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.starbucks.in",
+    "categoryId": "shopping_orders",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.subway.india",
+    "categoryId": "shopping_orders",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.tatadigital.tcp",
+    "categoryId": "shopping_orders",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.urbanclap.urbanclap",
+    "categoryId": "shopping_orders",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.yum.kfc",
+    "categoryId": "shopping_orders",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.zeptoconsumerapp",
+    "categoryId": "shopping_orders",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "in.amazon.mShop.android.shopping",
+    "categoryId": "shopping_orders",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "in.dmart",
+    "categoryId": "shopping_orders",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "in.swiggy.android",
+    "categoryId": "shopping_orders",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "in.swiggy.android.instamart",
+    "categoryId": "shopping_orders",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "co.hinge.app",
+    "categoryId": "social_media",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.amazon.avod.thirdpartyclient",
+    "categoryId": "social_media",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.application.zomato.district",
+    "categoryId": "social_media",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.bsky.app",
+    "categoryId": "social_media",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.bt.bms",
+    "categoryId": "social_media",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.bumble.app",
+    "categoryId": "social_media",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.crunchyroll.crunchyroid",
+    "categoryId": "social_media",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.eterno.shortvideos",
+    "categoryId": "social_media",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.facebook.katana",
+    "categoryId": "social_media",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.facebook.lite",
+    "categoryId": "social_media",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.fancode",
+    "categoryId": "social_media",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.gaana",
+    "categoryId": "social_media",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.google.android.apps.youtube.music",
+    "categoryId": "social_media",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.google.android.youtube",
+    "categoryId": "social_media",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.graymatrix.did",
+    "categoryId": "social_media",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.instagram.android",
+    "categoryId": "social_media",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.instagram.barcelona",
+    "categoryId": "social_media",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.jio.jioplay.tv",
+    "categoryId": "social_media",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.jio.media.jiobeats",
+    "categoryId": "social_media",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.linkedin.android",
+    "categoryId": "social_media",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.mxtech.videoplayer.ad",
+    "categoryId": "social_media",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.netflix.mediaclient",
+    "categoryId": "social_media",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.pinterest",
+    "categoryId": "social_media",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.quora.android",
+    "categoryId": "social_media",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.radio.pocketfm",
+    "categoryId": "social_media",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.reddit.frontpage",
+    "categoryId": "social_media",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.snapchat.android",
+    "categoryId": "social_media",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.sonyliv",
+    "categoryId": "social_media",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.spotify.music",
+    "categoryId": "social_media",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.tinder",
+    "categoryId": "social_media",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.tumblr",
+    "categoryId": "social_media",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.twitter.android",
+    "categoryId": "social_media",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.vlv.aravali",
+    "categoryId": "social_media",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "com.zhiliaoapp.musically",
+    "categoryId": "social_media",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "in.mohalla.sharechat",
+    "categoryId": "social_media",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "in.mohalla.video",
+    "categoryId": "social_media",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "in.startv.hotstar",
+    "categoryId": "social_media",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "org.joinmastodon.android",
+    "categoryId": "social_media",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "org.videolan.vlc",
+    "categoryId": "social_media",
+    "notificationDriven": false
+  },
+  {
+    "packageName": "tv.accedo.airtel.wynk",
+    "categoryId": "social_media",
+    "notificationDriven": false
+  }
+]
