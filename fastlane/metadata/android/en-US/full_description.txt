@@ -1,0 +1,21 @@
+Notification Manager is an independent, on-device filter for Android push notifications. It sits outside individual apps so you can decide which alerts interrupt you, which wait in a quiet digest, and which stay muted—without changing settings in dozens of apps one by one.
+
+Features
+- Three clear rules: Allow, Digest, or Mute—set per category or per app, with a one-tap reset to the category default.
+- Seven behavior-based categories: People & Calls, Critical & Security, Reminders & Calendar, Work & Docs, Orders & Utility, Updates & Feeds, and Promotions & Noise.
+- Safety-first defaults for essential messages: SMS/OTPs, RCS chats, WhatsApp, Telegram, Signal, calls, and alarms stay reachable during quiet pauses and Focus/Block All rules.
+- Held notifications & Digest summaries: Review muted and digested alerts in one inbox, and get optional batched digest summaries on your schedule.
+- Noisy apps detection: Spot apps sending high volumes of alerts and quiet them in one tap.
+- Local Insights: Optional screen-time and unlock totals via Android Usage Access—no invented scores, streaks, or badges.
+- Full transparency: "What this app can see" explains every permission, and the in-app Privacy log records every filter action, cleanup, and noise check.
+
+Privacy by architecture
+- No INTERNET permission and no ACCESS_NETWORK_STATE—data physically cannot leave your device.
+- No accounts, no servers, no ads, no analytics, and no crash-reporting SDKs.
+- No QUERY_ALL_PACKAGES, no AccessibilityService, and no SMS/contacts/location permissions.
+- Encrypted local database (SQLCipher with a key stored in Android Keystore) and cloud backups disabled (allowBackup=false).
+- Metadata-only by default: notification titles and message text are not saved unless you explicitly turn on "Save held message text" (auto-deleted when read or after 7 days).
+- Un-obfuscated GPL-3.0 release builds so the APK matches the public source code.
+
+Note on Android Do Not Disturb
+Android does not offer a per-package DND allowlist, so during Block All / quiet pauses, SMS, RCS, calls, alarms, and conversation apps stay allowed while non-SMS app pushes may still be silenced by the system DND rule.

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Minimal flat bell + shield-bar filter mark centered in 66dp safe zone -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,30c-2.2,0 -4,1.8 -4,4v1.4c-8.2,1.9 -14,9.2 -14,17.9V64l-5,5v2.5h46V69l-5,-5V53.3c0,-8.7 -5.8,-16 -14,-17.9V34C58,31.8 56.2,30 54,30zM48,74c0,3.3 2.7,6 6,6s6,-2.7 6,-6H48z" />
+    <!-- Clean horizontal filter bars carved in background teal inside bell body -->
+    <path
+        android:fillColor="#1A5E59"
+        android:pathData="M45,51h18v3.6h-18z" />
+    <path
+        android:fillColor="#1A5E59"
+        android:pathData="M48.5,58h11v3.6h-11z" />
+</vector>

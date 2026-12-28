@@ -1,0 +1,1 @@
+Offline push notification filter: Allow, Digest, or Mute. Zero internet.

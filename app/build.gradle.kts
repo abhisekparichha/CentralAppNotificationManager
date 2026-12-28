@@ -48,6 +48,12 @@ android {
         }
     }
 
+    dependenciesInfo {
+        // Required for F-Droid & IzzyOnDroid reproducible builds (no Google DependencyInfoBlock)
+        includeInApk = false
+        includeInBundle = false
+    }
+
     testOptions {
         unitTests.isIncludeAndroidResources = true
     }

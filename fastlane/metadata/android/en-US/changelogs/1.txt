@@ -1,0 +1,6 @@
+Initial alpha release (0.1.0-alpha01):
+- Independent on-device Allow / Digest / Mute filter with 7 heuristic categories
+- SMS/OTP, RCS, WhatsApp, Telegram, Signal, calls, and alarms kept reachable during quiet pauses
+- Held notifications inbox, batched Digest summaries, and Noisy apps list
+- Local Insights (optional Usage Access), What this app can see, and Privacy log
+- Zero INTERNET permission, SQLCipher encrypted storage, metadata-only default
