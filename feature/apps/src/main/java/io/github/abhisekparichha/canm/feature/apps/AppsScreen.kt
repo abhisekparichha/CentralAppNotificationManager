@@ -97,10 +97,7 @@ class AppsViewModel @Inject constructor(
 
     fun refreshInventory() {
         viewModelScope.launch(Dispatchers.IO) {
-            val scanned = inventoryProvider.scanInstalledApps()
-            if (scanned.isNotEmpty()) {
-                appDao.upsertAll(scanned.map(AppEntity::fromDomain))
-            }
+            inventoryProvider.syncIntoDatabase(database)
         }
     }
 

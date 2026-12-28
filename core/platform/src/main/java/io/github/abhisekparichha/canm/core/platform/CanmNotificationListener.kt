@@ -70,8 +70,18 @@ class CanmNotificationListener : NotificationListenerService() {
         } else {
             false
         }
-        val isMsgOrCallStyle = category == Notification.CATEGORY_MESSAGE ||
-            category == Notification.CATEGORY_CALL
+        val template = notification.extras?.getString(Notification.EXTRA_TEMPLATE)
+        val isMessagingStyle = template == MESSAGING_STYLE_TEMPLATE
+        val isCallStyle = template == CALL_STYLE_TEMPLATE
+        val effectiveCategory = resolveEffectiveCategory(
+            category = category,
+            isConversation = isConversation,
+            template = template
+        )
+        val isMsgOrCallStyle = effectiveCategory == Notification.CATEGORY_MESSAGE ||
+            effectiveCategory == Notification.CATEGORY_CALL ||
+            isMessagingStyle ||
+            isCallStyle
 
         val now = System.currentTimeMillis()
         val zone = ZoneId.systemDefault()
@@ -85,11 +95,6 @@ class CanmNotificationListener : NotificationListenerService() {
             val noisyStats = database.noiseStatsDao().observeNoisy().first()
             val isNoisy = noisyStats.any { it.packageName == pkg }
 
-            val effectiveCategory = if (isConversation && category == null) {
-                Notification.CATEGORY_MESSAGE
-            } else {
-                category
-            }
             val isBankingOrSecurity = cat?.id == io.github.abhisekparichha.canm.core.model.DefaultCategories.MONEY_SECURITY
             val decision = RuleResolver.resolve(
                 notification = IncomingNotificationContext(
@@ -111,14 +116,13 @@ class CanmNotificationListener : NotificationListenerService() {
                     notificationKey = sbn.key,
                     packageName = pkg,
                     channelId = notification.channelId,
-                    category = category,
-                    isConversation = isConversation,
+                    category = effectiveCategory,
+                    isConversation = isConversation || isMessagingStyle,
                     isMessagingOrCallStyle = isMsgOrCallStyle,
-                    isExempt = category == Notification.CATEGORY_CALL ||
-                        category == Notification.CATEGORY_MESSAGE ||
-                        category == Notification.CATEGORY_ALARM ||
-                        category == Notification.CATEGORY_REMINDER ||
-                        category == Notification.CATEGORY_EVENT,
+                    isExempt = isMsgOrCallStyle ||
+                        effectiveCategory == Notification.CATEGORY_ALARM ||
+                        effectiveCategory == Notification.CATEGORY_REMINDER ||
+                        effectiveCategory == Notification.CATEGORY_EVENT,
                     isStarredContact = false,
                     isOngoing = isOngoing || isForegroundService,
                     isGroupSummary = isGroupSummary,
@@ -212,7 +216,28 @@ class CanmNotificationListener : NotificationListenerService() {
     }
 
     companion object {
+        const val MESSAGING_STYLE_TEMPLATE = "android.app.Notification\$MessagingStyle"
+        const val CALL_STYLE_TEMPLATE = "android.app.Notification\$CallStyle"
+
         private val _isConnected = MutableStateFlow(false)
         val isConnected: StateFlow<Boolean> = _isConnected.asStateFlow()
+
+        /**
+         * Derives effective notification category from metadata only (no title/body text read).
+         * Protects SMS/RCS/chat/call notifications even when an app omits Notification.category
+         * or on Android 8–10 where Ranking.isConversation() does not exist.
+         */
+        fun resolveEffectiveCategory(
+            category: String?,
+            isConversation: Boolean,
+            template: String?
+        ): String? {
+            if (category != null) return category
+            return when {
+                template == CALL_STYLE_TEMPLATE -> Notification.CATEGORY_CALL
+                isConversation || template == MESSAGING_STYLE_TEMPLATE -> Notification.CATEGORY_MESSAGE
+                else -> null
+            }
+        }
     }
 }

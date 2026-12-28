@@ -73,6 +73,49 @@ class AppInventoryProvider @Inject constructor(
         }.sortedBy { it.label.lowercase() }
     }
 
+    /**
+     * Seeds default categories (if missing) and scans installed apps into Room while preserving
+     * existing user rules, category moves, limits, and noisy/protection overrides.
+     */
+    suspend fun syncIntoDatabase(database: io.github.abhisekparichha.canm.core.data.db.CanmDatabase): Int {
+        if (database.categoryDao().count() == 0) {
+            database.categoryDao().upsertAll(
+                io.github.abhisekparichha.canm.core.model.DefaultCategories.all.map(
+                    io.github.abhisekparichha.canm.core.data.db.CategoryEntity::fromDomain
+                )
+            )
+        }
+        val existingByPkg = database.appDao().getAll().associateBy { it.packageName }
+        val userCategoryOverrides = existingByPkg
+            .filterValues { it.source == io.github.abhisekparichha.canm.core.model.CategorySource.USER.name }
+            .mapValues { it.value.categoryId }
+
+        val scanned = scanInstalledApps(userCategoryOverrides)
+        if (scanned.isEmpty()) return 0
+
+        val merged = scanned.map { fresh ->
+            val existing = existingByPkg[fresh.packageName]?.toDomain()
+            if (existing == null) {
+                fresh
+            } else {
+                val preservedProtection = when (existing.protection) {
+                    ProtectionMode.PROTECTED, ProtectionMode.UNPROTECTED -> existing.protection
+                    ProtectionMode.AUTO -> fresh.protection
+                }
+                fresh.copy(
+                    notifMode = existing.notifMode,
+                    dailyLimitMin = existing.dailyLimitMin,
+                    noisyOverride = existing.noisyOverride,
+                    protection = preservedProtection
+                )
+            }
+        }
+        database.appDao().upsertAll(
+            merged.map(io.github.abhisekparichha.canm.core.data.db.AppEntity::fromDomain)
+        )
+        return merged.size
+    }
+
     private fun queryPackagesForUri(pm: PackageManager, action: String, uri: String): Set<String> {
         val intent = Intent(action, Uri.parse(uri))
         return queryIntentActivitiesCompat(pm, intent)
