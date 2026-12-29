@@ -147,7 +147,18 @@ private fun CanmRootApp(
                                     restoreState = true
                                 }
                             },
-                            icon = { Icon(tab.icon, contentDescription = null) },
+                            icon = {
+                                if (tab == TopTab.HOME) {
+                                    Icon(
+                                        painter = androidx.compose.ui.res.painterResource(
+                                            id = io.github.abhisekparichha.canm.core.designsystem.R.drawable.ic_zen_lotus
+                                        ),
+                                        contentDescription = null
+                                    )
+                                } else {
+                                    Icon(tab.icon, contentDescription = null)
+                                }
+                            },
                             label = { Text(tab.label) }
                         )
                     }
@@ -171,6 +182,7 @@ private fun CanmRootApp(
                     onToggleMasterBlockAll = { blocked ->
                         viewModel.setMasterMode(if (blocked) MasterMode.BLOCK_ALL else MasterMode.ALLOW)
                     },
+                    onFocusPauseFor = viewModel::setFocusPauseFor,
                     onOpenNoisy = { navController.navigate("noisy") },
                     onOpenHeld = { navController.navigate("held") },
                     onOpenWhatCanSee = { navController.navigate("what_can_see") },

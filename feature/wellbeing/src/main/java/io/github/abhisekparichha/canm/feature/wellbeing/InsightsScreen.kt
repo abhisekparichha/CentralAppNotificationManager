@@ -8,12 +8,19 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
@@ -21,55 +28,111 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.abhisekparichha.canm.core.data.db.CanmDatabase
+import io.github.abhisekparichha.canm.core.designsystem.FlatProgressBar
 import io.github.abhisekparichha.canm.core.designsystem.FlatSectionCard
+import io.github.abhisekparichha.canm.core.designsystem.GroupedListItem
 import io.github.abhisekparichha.canm.core.designsystem.MetricStat
+import io.github.abhisekparichha.canm.core.designsystem.R
+import io.github.abhisekparichha.canm.core.designsystem.SectionLabel
+import io.github.abhisekparichha.canm.core.model.RuleMode
 import io.github.abhisekparichha.canm.core.platform.PermissionStatusProvider
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.ZoneId
 import javax.inject.Inject
+
+data class TopInterrupter(
+    val packageName: String,
+    val label: String,
+    val countToday: Int,
+    val currentMode: RuleMode
+)
 
 data class InsightsUiState(
     val usageAccessGranted: Boolean = false,
     val totalMinutesToday: Long = 0L,
     val notificationsToday: Int = 0,
+    val heldToday: Int = 0,
+    val afterHoursToday: Int = 0,
+    val topInterrupters: List<TopInterrupter> = emptyList(),
     val gapCount: Int = 0
 )
 
 @HiltViewModel
 class InsightsViewModel @Inject constructor(
-    database: CanmDatabase,
+    private val database: CanmDatabase,
     private val permissionStatusProvider: PermissionStatusProvider
 ) : ViewModel() {
 
-    private val startOfTodayMillis: Long = Instant.now()
-        .atZone(ZoneId.systemDefault())
-        .toLocalDate()
-        .atStartOfDay(ZoneId.systemDefault())
-        .toInstant()
-        .toEpochMilli()
+    private val zone: ZoneId = ZoneId.systemDefault()
+    private val today = Instant.now().atZone(zone).toLocalDate()
+    private val startOfTodayMillis: Long = today.atStartOfDay(zone).toInstant().toEpochMilli()
+    private val todayEpochDay: Long = today.toEpochDay()
 
     val uiState: StateFlow<InsightsUiState> = combine(
         database.usageSessionDao().observeSince(startOfTodayMillis),
         database.notificationEventDao().observeCountSince(startOfTodayMillis),
+        database.heldNotificationDao().observeCountSince(startOfTodayMillis),
+        database.dailyStatDao().observeSince(todayEpochDay),
+        database.appDao().observeAll(),
         database.trackingGapDao().observeRecent()
-    ) { sessions, notifCount, gaps ->
+    ) { values ->
+        @Suppress("UNCHECKED_CAST")
+        val sessions = values[0] as List<io.github.abhisekparichha.canm.core.data.db.UsageSessionEntity>
+        val notifCount = values[1] as Int
+        val heldCount = values[2] as Int
+        @Suppress("UNCHECKED_CAST")
+        val dailyStats = values[3] as List<io.github.abhisekparichha.canm.core.data.db.NotificationDailyStatEntity>
+        @Suppress("UNCHECKED_CAST")
+        val apps = values[4] as List<io.github.abhisekparichha.canm.core.data.db.AppEntity>
+        @Suppress("UNCHECKED_CAST")
+        val gaps = values[5] as List<Any>
+
         val totalMin = sessions.sumOf { (it.endMillis - it.startMillis).coerceAtLeast(0L) } / 60_000L
+        val appByPkg = apps.associateBy { it.packageName }
+        val top = dailyStats
+            .filter { it.epochDay == todayEpochDay && it.postedCount > 0 }
+            .sortedByDescending { it.postedCount }
+            .take(3)
+            .map { stat ->
+                val app = appByPkg[stat.packageName]
+                TopInterrupter(
+                    packageName = stat.packageName,
+                    label = app?.label ?: stat.packageName,
+                    countToday = stat.postedCount,
+                    currentMode = app?.let { runCatching { RuleMode.valueOf(it.notifMode) }.getOrNull() } ?: RuleMode.INHERIT
+                )
+            }
+        val afterHours = runCatching {
+            database.notificationEventDao().getSince(startOfTodayMillis).count { it.offHours }
+        }.getOrDefault(0)
+
         InsightsUiState(
             usageAccessGranted = permissionStatusProvider.isUsageAccessGranted(),
             totalMinutesToday = totalMin,
             notificationsToday = notifCount,
+            heldToday = heldCount,
+            afterHoursToday = afterHours,
+            topInterrupters = top,
             gapCount = gaps.size
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), InsightsUiState())
+
+    fun setAppMode(packageName: String, mode: RuleMode) {
+        viewModelScope.launch(Dispatchers.IO) {
+            database.appDao().updateMode(packageName, mode.name)
+        }
+    }
 }
 
 /**
- * Insights tab upgraded with Tide Guide (ADA 2026) tabular numeral hierarchy
- * and explicit partial-data honesty.
+ * Insights tab acting as a calm "receipt of value" with real daily counts,
+ * Top interrupters with 1-tap Digest/Mute actions, and After-hours count.
  */
 @Composable
 fun InsightsScreen(
@@ -88,7 +151,7 @@ fun InsightsScreen(
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text("Insights", style = MaterialTheme.typography.headlineSmall)
                 Text(
-                    text = "Real counts from this phone — see how push alerts compare with screen time. No invented scores.",
+                    text = "No fake scores. Just what interrupted you — and what didn't.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -113,12 +176,12 @@ fun InsightsScreen(
                     Text("Screen time is optional", style = MaterialTheme.typography.titleMedium)
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "Turn on Usage access if you want to compare incoming alerts against time spent in apps. Notification filtering works without it.",
+                        text = "Turn on Usage access if you want to compare incoming alerts against screen time. Filtering works without it.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Spacer(modifier = Modifier.height(8.dp))
-                    androidx.compose.material3.OutlinedButton(onClick = onOpenWhatCanSee) {
+                    OutlinedButton(onClick = onOpenWhatCanSee) {
                         Text("Review permissions")
                     }
                 }
@@ -131,7 +194,7 @@ fun InsightsScreen(
                 Spacer(modifier = Modifier.height(12.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(24.dp)
+                    horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     MetricStat(
                         value = if (state.usageAccessGranted) "${state.totalMinutesToday}m" else "—",
@@ -142,6 +205,101 @@ fun InsightsScreen(
                         value = "${state.notificationsToday}",
                         label = "Alerts received",
                         modifier = Modifier.weight(1f)
+                    )
+                    MetricStat(
+                        value = "${state.heldToday}",
+                        label = "Silenced",
+                        valueColor = if (state.heldToday > 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+            }
+        }
+
+        item {
+            val fraction = if (state.notificationsToday > 0) {
+                state.heldToday.toFloat() / state.notificationsToday.toFloat()
+            } else {
+                0f
+            }
+            FlatSectionCard {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        painter = painterResource(id = R.drawable.ic_zen_lotus_shield),
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text("Held before buzzing", style = MaterialTheme.typography.titleMedium)
+                }
+                Spacer(modifier = Modifier.height(10.dp))
+                FlatProgressBar(fraction = fraction, barColor = MaterialTheme.colorScheme.primary)
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = "${state.notificationsToday} received · ${state.heldToday} held today",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+
+        if (state.topInterrupters.isNotEmpty()) {
+            item {
+                val maxCount = state.topInterrupters.maxOf { it.countToday }.coerceAtLeast(1)
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    SectionLabel("Top interrupters today")
+                    state.topInterrupters.forEachIndexed { idx, app ->
+                        GroupedListItem(index = idx, count = state.topInterrupters.size) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Column(modifier = Modifier.weight(1f).padding(end = 10.dp)) {
+                                    Text(app.label, style = MaterialTheme.typography.titleMedium, maxLines = 1)
+                                    Text(
+                                        text = "${app.countToday} alerts today",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                    Spacer(modifier = Modifier.height(6.dp))
+                                    FlatProgressBar(
+                                        fraction = app.countToday.toFloat() / maxCount.toFloat(),
+                                        barColor = MaterialTheme.colorScheme.primary
+                                    )
+                                }
+                                val targetMode = if (app.currentMode == RuleMode.DIGEST) RuleMode.BLOCK else RuleMode.DIGEST
+                                OutlinedButton(onClick = { viewModel.setAppMode(app.packageName, targetMode) }) {
+                                    Text(if (targetMode == RuleMode.DIGEST) "Digest" else "Mute")
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        item {
+            FlatSectionCard {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
+                        Text("After-hours alerts (22:00–07:00)", style = MaterialTheme.typography.titleMedium)
+                        Spacer(modifier = Modifier.height(2.dp))
+                        Text(
+                            text = "Late-night pings you can quiet with Focus pause.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Text(
+                        text = "${state.afterHoursToday}",
+                        style = MaterialTheme.typography.displaySmall,
+                        color = if (state.afterHoursToday > 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
                     )
                 }
             }

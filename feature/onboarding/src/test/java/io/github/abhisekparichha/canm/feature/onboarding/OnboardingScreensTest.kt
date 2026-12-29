@@ -37,13 +37,13 @@ class OnboardingScreensTest {
         }
 
         composeRule.onNodeWithText("Notification Manager").assertExists()
-        composeRule.onNodeWithText("An independent filter on top of your apps' push notifications.").assertExists()
-        composeRule.onNodeWithText("Start without granting access").assertExists()
+        composeRule.onNodeWithText("Stop noisy alerts. Never miss an OTP or call.").assertExists()
+        composeRule.onNodeWithText("Explore first").assertExists()
 
         composeRule.onAllNodesWithText("Set up")[0].performScrollTo().performClick()
         composeRule.onAllNodesWithText("Set up")[1].performScrollTo().performClick()
         composeRule.onAllNodesWithText("Set up")[2].performScrollTo().performClick()
-        composeRule.onNodeWithText("Start without granting access").performScrollTo().performClick()
+        composeRule.onNodeWithText("Explore first").performScrollTo().performClick()
 
         assertEquals(
             listOf(PermissionKind.NOTIFICATION_ACCESS, PermissionKind.USAGE_ACCESS, PermissionKind.DND_ACCESS),

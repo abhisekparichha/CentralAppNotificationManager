@@ -8,14 +8,14 @@ plugins {
 
 android {
     namespace = "io.github.abhisekparichha.canm"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "io.github.abhisekparichha.canm"
         minSdk = 26
-        targetSdk = 35
-        versionCode = 2
-        versionName = "0.1.0-alpha02"
+        targetSdk = 36
+        versionCode = 3
+        versionName = "0.1.0-alpha03"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

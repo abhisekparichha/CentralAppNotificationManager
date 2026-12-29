@@ -109,8 +109,20 @@ class MainViewModel @Inject constructor(
 
     fun setMasterMode(mode: MasterMode) {
         viewModelScope.launch(Dispatchers.IO) {
+            io.github.abhisekparichha.canm.core.data.work.FocusPauseResumeWorker.cancel(appContext)
             settingsRepository.setMasterMode(mode)
             zenRuleController.setQuietRuleActive(mode == MasterMode.BLOCK_ALL)
+        }
+    }
+
+    fun setFocusPauseFor(durationMillis: Long) {
+        viewModelScope.launch(Dispatchers.IO) {
+            settingsRepository.setMasterMode(MasterMode.BLOCK_ALL)
+            zenRuleController.setQuietRuleActive(true)
+            io.github.abhisekparichha.canm.core.data.work.FocusPauseResumeWorker.schedule(
+                appContext,
+                durationMillis
+            )
         }
     }
 
@@ -151,6 +163,7 @@ class MainViewModel @Inject constructor(
 
     fun deleteAllData() {
         viewModelScope.launch(Dispatchers.IO) {
+            io.github.abhisekparichha.canm.core.data.work.FocusPauseResumeWorker.cancel(appContext)
             zenRuleController.removeOwnedRule()
             DigestScheduler.cancel(appContext)
             database.notificationEventDao().deleteAll()

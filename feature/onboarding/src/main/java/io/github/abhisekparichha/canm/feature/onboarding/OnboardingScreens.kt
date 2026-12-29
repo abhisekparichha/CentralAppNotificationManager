@@ -8,18 +8,23 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import io.github.abhisekparichha.canm.core.designsystem.FlatSectionCard
 import io.github.abhisekparichha.canm.core.designsystem.PlainDivider
+import io.github.abhisekparichha.canm.core.designsystem.R as DesignR
 import io.github.abhisekparichha.canm.core.model.PermissionKind
 
 /**
@@ -40,25 +45,50 @@ fun FirstLaunchScreen(
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Spacer(modifier = Modifier.height(8.dp))
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Icon(
+                painter = painterResource(id = DesignR.drawable.ic_zen_buddha),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(28.dp)
+            )
+            Text(
+                text = "Notification Manager",
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.primary
+            )
+        }
         Text(
-            text = "Notification Manager",
+            text = "Stop noisy alerts. Never miss an OTP or call.",
             style = MaterialTheme.typography.headlineSmall
         )
         Text(
-            text = "An independent filter on top of your apps' push notifications.",
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onSurface
-        )
-        Text(
-            text = "Mute, batch into digests, or pause noisy alerts from one place — without digging into every app's Android settings. Nothing is requested until you choose a feature.",
+            text = "Quiet every promo and distraction from one place — without touching other apps' settings. Nothing is requested until you choose a feature.",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
 
+        FlatSectionCard(containerColor = MaterialTheme.colorScheme.primaryContainer) {
+            Text(
+                text = "Calls, SMS/OTPs, WhatsApp, Telegram & bank alerts stay Always Allowed.",
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onPrimaryContainer
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = "One shield over your apps' push notifications. Urgent messages still ring through immediately.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f)
+            )
+        }
+
         FlatSectionCard {
             FeatureRow(
                 title = "Filter push notifications (Allow · Digest · Mute)",
-                description = "Uses Android notification access to catch alerts as they arrive and silence or batch them. Calls, alarms, SMS/OTPs, and messengers always get through.",
+                description = "Uses Android notification access to catch noisy alerts as they arrive and silence or batch them into quiet check-ins.",
                 onSetup = { onSetupFeature(PermissionKind.NOTIFICATION_ACCESS) }
             )
             PlainDivider()
@@ -76,10 +106,10 @@ fun FirstLaunchScreen(
         }
 
         FlatSectionCard {
-            Text("Private by design, not by promise", style = MaterialTheme.typography.titleMedium)
+            Text("Proof, not promises", style = MaterialTheme.typography.titleMedium)
             Spacer(modifier = Modifier.height(8.dp))
             Text(
-                text = "This app has no internet permission, so nothing can leave your phone. No account, no ads, open source (GPL-3). Notification message text is never saved unless you turn it on.",
+                text = "No internet · No account · No ads · Open source (GPL-3). Message text is not saved unless you turn it on.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -89,7 +119,7 @@ fun FirstLaunchScreen(
             onClick = onContinueToHome,
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text("Start without granting access")
+            Text("Explore first")
         }
     }
 }

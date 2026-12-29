@@ -1,6 +1,7 @@
 package io.github.abhisekparichha.canm
 
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -27,11 +28,12 @@ class AppScreensComposeTest {
     val composeRule = createComposeRule()
 
     @Test
-    fun `HomeScreen displays independent-filter positioning, proof chips, paused banner, and SMS and messenger promise`() {
+    fun `HomeScreen displays quiet shield copy, proof chips, paused banner, Focus pause chips, and loudest apps`() {
         var fixedPerm: PermissionKind? = null
         var openedHeld = false
         var openedNoisy = false
         var openedWhat = false
+        val pauseDurations = mutableListOf<Long>()
 
         val state = HomeUiState(
             isLoaded = true,
@@ -47,6 +49,7 @@ class AppScreensComposeTest {
                 HomeScreen(
                     state = state,
                     onToggleMasterBlockAll = {},
+                    onFocusPauseFor = { pauseDurations += it },
                     onOpenNoisy = { openedNoisy = true },
                     onOpenHeld = { openedHeld = true },
                     onOpenWhatCanSee = { openedWhat = true },
@@ -56,24 +59,33 @@ class AppScreensComposeTest {
             }
         }
 
-        composeRule.onNodeWithText("An independent filter over your apps' push alerts.").assertExists()
-        composeRule.onNodeWithText("No internet access").performClick()
+        composeRule.onNodeWithText("Your quiet shield").assertExists()
+        composeRule.onNodeWithText("Promos & noise filtered. Calls, OTPs & chats stay live.").assertExists()
+        composeRule.onNodeWithText("No internet").performClick()
         assertTrue(openedWhat)
 
         composeRule.onNodeWithText("Notification filtering is paused").assertExists()
         composeRule.onNodeWithText("Turn it on").performClick()
         assertEquals(PermissionKind.NOTIFICATION_ACCESS, fixedPerm)
 
-        composeRule.onNodeWithText("42").performClick()
+        composeRule.onNodeWithText("11").performClick()
         assertTrue(openedHeld)
 
-        composeRule.onNodeWithText("Calls, alarms, SMS/OTPs, and messengers still get through. Your app settings stay unchanged.").assertExists()
-        composeRule.onNodeWithText("Noisy apps (3)").performScrollTo().performClick()
+        composeRule.onNodeWithText("Silence everything except calls, OTPs & chats.").assertExists()
+        composeRule.onNodeWithText("30m").performScrollTo().performClick()
+        composeRule.onNodeWithText("1h").performScrollTo().performClick()
+        composeRule.onNodeWithText("Until morning").performScrollTo().performClick()
+        assertEquals(3, pauseDurations.size)
+        assertEquals(30L * 60_000L, pauseDurations[0])
+        assertEquals(60L * 60_000L, pauseDurations[1])
+        assertTrue(pauseDurations[2] >= 30L * 60_000L)
+
+        composeRule.onNodeWithText("Loudest apps (3)").performScrollTo().performClick()
         assertTrue(openedNoisy)
     }
 
     @Test
-    fun `WhatAppCanSeeScreen shows unbound status and requires confirmation before deleting data`() {
+    fun `WhatAppCanSeeScreen shows unbound status, hides overlay row, uses Manage label, and confirms delete`() {
         var deleted = false
         val state = HomeUiState(
             isLoaded = true,
@@ -92,7 +104,10 @@ class AppScreensComposeTest {
             }
         }
 
+        composeRule.onNodeWithText("Proof, not promises").assertExists()
+        composeRule.onNodeWithText("Display over other apps").assertDoesNotExist()
         composeRule.onNodeWithText("Allowed — paused by Android").assertExists()
+        composeRule.onAllNodesWithText("Manage")[0].assertExists()
         composeRule.onNodeWithText("Delete all data").performScrollTo().performClick()
         composeRule.onNodeWithText("Delete all local data?").assertExists()
         composeRule.onNodeWithText("Delete all").performClick()
@@ -122,7 +137,7 @@ class AppScreensComposeTest {
     }
 
     @Test
-    fun `SettingsScreen surfaces POST_NOTIFICATIONS prompt when digests are on without permission`() {
+    fun `SettingsScreen surfaces POST_NOTIFICATIONS prompt and hides unwired weekly toggle`() {
         var requestedKind: PermissionKind? = null
         val state = HomeUiState(
             isLoaded = true,
@@ -146,6 +161,8 @@ class AppScreensComposeTest {
             }
         }
 
+        composeRule.onNodeWithText("Calm digest (2×/day)").assertExists()
+        composeRule.onNodeWithText("Weekly summary notification").assertDoesNotExist()
         composeRule.onNodeWithText("Allow notifications to receive digests")
             .performScrollTo()
             .performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)

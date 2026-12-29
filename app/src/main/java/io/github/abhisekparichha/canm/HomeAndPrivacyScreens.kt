@@ -73,6 +73,7 @@ import io.github.abhisekparichha.canm.core.model.ThemePreference
 fun HomeScreen(
     state: HomeUiState,
     onToggleMasterBlockAll: (Boolean) -> Unit,
+    onFocusPauseFor: (Long) -> Unit = {},
     onOpenNoisy: () -> Unit,
     onOpenHeld: () -> Unit,
     onOpenWhatCanSee: () -> Unit,
@@ -88,6 +89,7 @@ fun HomeScreen(
     )
     val masterTitleColor = if (blockAll) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
     val masterSubColor = if (blockAll) MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f) else MaterialTheme.colorScheme.onSurfaceVariant
+    val allowedToday = (state.notificationsToday - state.heldToday).coerceAtLeast(0)
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),
@@ -96,25 +98,51 @@ fun HomeScreen(
     ) {
         item {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("Notification Manager", style = MaterialTheme.typography.headlineSmall)
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(7.dp)
+                ) {
+                    Icon(
+                        painter = androidx.compose.ui.res.painterResource(
+                            id = io.github.abhisekparichha.canm.core.designsystem.R.drawable.ic_zen_buddha
+                        ),
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(22.dp)
+                    )
+                    Text(
+                        text = "Notification Manager",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
+                Text("Your quiet shield", style = MaterialTheme.typography.headlineSmall)
                 Text(
-                    text = "An independent filter over your apps' push alerts.",
+                    text = "Promos & noise filtered. Calls, OTPs & chats stay live.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(modifier = Modifier.height(2.dp))
-                // Structural Measure-to-Proof strip directly opening audit view
+                // Unclipped single-row proof strip directly opening Proof, not promises
                 Row(
-                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    ProofChip("No internet access", Icons.Outlined.WifiOff, onClick = onOpenWhatCanSee)
                     ProofChip(
-                        if (state.globalState.storeHeldText) "Text saved (7d)" else "Message text not saved",
-                        Icons.Outlined.VisibilityOff,
+                        text = "No internet",
+                        iconRes = io.github.abhisekparichha.canm.core.designsystem.R.drawable.ic_zen_lotus_shield,
                         onClick = onOpenWhatCanSee
                     )
-                    ProofChip("Encrypted on phone", Icons.Outlined.Lock, onClick = onOpenWhatCanSee)
+                    ProofChip(
+                        text = if (state.globalState.storeHeldText) "Text 7d" else "Text not saved",
+                        iconRes = io.github.abhisekparichha.canm.core.designsystem.R.drawable.ic_zen_leaf_eye,
+                        onClick = onOpenWhatCanSee
+                    )
+                    ProofChip(
+                        text = "Encrypted",
+                        icon = Icons.Outlined.Lock,
+                        onClick = onOpenWhatCanSee
+                    )
                 }
             }
         }
@@ -132,7 +160,7 @@ fun HomeScreen(
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "Turn on Android notification access so this filter can catch, digest, or mute incoming alerts. Screen time works without it.",
+                        text = "Turn on Android notification access so this filter can silence or batch incoming alerts. Screen time works without it.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.88f)
                     )
@@ -149,50 +177,81 @@ fun HomeScreen(
             }
         }
 
-        // Glanceable Hero Metrics (Tide Guide ADA 2026 style — real counts, tabular numerals)
+        // Glanceable Hero Metrics (outcome-first with subtle Buddha watermark)
         item {
-            FlatSectionCard(
-                modifier = Modifier.clickable(onClick = onOpenHeld),
-                containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+            androidx.compose.material3.Surface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable(onClick = onOpenHeld),
+                shape = RoundedCornerShape(20.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                tonalElevation = 0.dp,
+                shadowElevation = 0.dp
             ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text("Today", style = MaterialTheme.typography.titleMedium)
+                androidx.compose.foundation.layout.Box {
                     Icon(
-                        imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
-                        contentDescription = "Open held notifications",
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        painter = androidx.compose.ui.res.painterResource(
+                            id = io.github.abhisekparichha.canm.core.designsystem.R.drawable.ic_zen_buddha
+                        ),
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.06f),
+                        modifier = Modifier
+                            .size(92.dp)
+                            .align(Alignment.TopEnd)
+                            .padding(top = 8.dp, end = 8.dp)
                     )
-                }
-                Spacer(modifier = Modifier.height(12.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    MetricStat(
-                        value = "${state.notificationsToday}",
-                        label = "Received",
-                        modifier = Modifier.weight(1f)
-                    )
-                    MetricStat(
-                        value = "${state.heldToday}",
-                        label = "Held",
-                        valueColor = if (state.heldToday > 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.weight(1f)
-                    )
-                    MetricStat(
-                        value = "${state.noisyCount}",
-                        label = "Noisy apps",
-                        modifier = Modifier.weight(1f)
-                    )
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text("Today", style = MaterialTheme.typography.titleMedium)
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
+                                contentDescription = "Open held notifications",
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Spacer(modifier = Modifier.height(12.dp))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            MetricStat(
+                                value = "${state.heldToday}",
+                                label = "Silenced",
+                                valueColor = if (state.heldToday > 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.weight(1f)
+                            )
+                            MetricStat(
+                                value = "$allowedToday",
+                                label = "Allowed",
+                                modifier = Modifier.weight(1f)
+                            )
+                            MetricStat(
+                                value = if (state.noisyCount > 0) "${state.noisyCount}" else "Day 1/3",
+                                label = if (state.noisyCount > 0) "Noisy apps" else "Scanning",
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                        if (state.heldToday > 0) {
+                            Spacer(modifier = Modifier.height(10.dp))
+                            PlainDivider()
+                            Spacer(modifier = Modifier.height(8.dp))
+                            val noun = if (state.heldToday == 1) "interruption" else "interruptions"
+                            Text(
+                                text = "${state.heldToday} $noun kept out of your pocket today.",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                    }
                 }
             }
         }
 
-        // Emphasized primary control (M3 Expressive research: key actions spotted up to 4x faster)
+        // Emphasized Focus pause control with real duration chips
         item {
             FlatSectionCard(containerColor = masterBg) {
                 Row(
@@ -205,20 +264,26 @@ fun HomeScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(
-                            imageVector = Icons.Outlined.NotificationsPaused,
+                            painter = androidx.compose.ui.res.painterResource(
+                                id = io.github.abhisekparichha.canm.core.designsystem.R.drawable.ic_zen_crescent_lotus
+                            ),
                             contentDescription = null,
                             tint = if (blockAll) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(22.dp)
+                            modifier = Modifier.size(26.dp)
                         )
                         Spacer(modifier = Modifier.width(12.dp))
                         Column {
                             Text(
-                                text = if (blockAll) "All non-essential alerts paused" else "Pause all non-essential alerts",
+                                text = if (blockAll) "Focus pause is ON" else "Focus pause",
                                 style = MaterialTheme.typography.titleMedium,
                                 color = masterTitleColor
                             )
                             Text(
-                                text = "Calls, alarms, SMS/OTPs, and messengers still get through. Your app settings stay unchanged.",
+                                text = if (blockAll) {
+                                    "Your phone is quiet. Calls, OTPs & chats still ring."
+                                } else {
+                                    "Silence everything except calls, OTPs & chats."
+                                },
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = masterSubColor
                             )
@@ -229,17 +294,33 @@ fun HomeScreen(
                         onCheckedChange = onToggleMasterBlockAll
                     )
                 }
+                Spacer(modifier = Modifier.height(10.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    ProofChip(text = "30m", onClick = { onFocusPauseFor(30L * 60_000L) })
+                    ProofChip(text = "1h", onClick = { onFocusPauseFor(60L * 60_000L) })
+                    ProofChip(
+                        text = "Until morning",
+                        onClick = {
+                            val now = java.time.ZonedDateTime.now()
+                            var nextMorning = now.toLocalDate().atTime(7, 0).atZone(now.zone)
+                            if (!nextMorning.isAfter(now)) nextMorning = nextMorning.plusDays(1)
+                            val delay = java.time.Duration.between(now, nextMorning).toMillis()
+                                .coerceAtLeast(30L * 60_000L)
+                            onFocusPauseFor(delay)
+                        }
+                    )
+                }
             }
         }
 
-        // Grouped navigation actions with M3 Expressive outer/inner corner radii
+        // Grouped Review & audit actions with Zen monoline icons
         item {
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 SectionLabel("Review & audit")
                 Spacer(modifier = Modifier.height(2.dp))
                 GroupedListItem(
                     index = 0,
-                    count = 3,
+                    count = 2,
                     modifier = Modifier.clickable(onClick = onOpenNoisy)
                 ) {
                     Row(
@@ -247,42 +328,27 @@ fun HomeScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
-                            Text("Noisy apps (${state.noisyCount})", style = MaterialTheme.typography.titleMedium)
-                            Text(
-                                text = if (state.noisyCount == 0) {
-                                    "Needs 3 days of counts. Calls & chats excluded."
-                                } else {
-                                    "Review real counts and mute or digest in one tap."
-                                },
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                        Icon(
-                            Icons.AutoMirrored.Outlined.KeyboardArrowRight,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-                GroupedListItem(
-                    index = 1,
-                    count = 3,
-                    modifier = Modifier.clickable(onClick = onOpenWhatCanSee)
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
                         Row(modifier = Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Outlined.Shield, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+                            Icon(
+                                painter = androidx.compose.ui.res.painterResource(
+                                    id = io.github.abhisekparichha.canm.core.designsystem.R.drawable.ic_zen_ripple
+                                ),
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(22.dp)
+                            )
                             Spacer(modifier = Modifier.width(12.dp))
                             Column {
-                                Text("What this app can see", style = MaterialTheme.typography.titleMedium)
                                 Text(
-                                    text = "Check or turn off any Android permission.",
+                                    text = if (state.noisyCount == 0) {
+                                        "Loudest apps · Scanning (Day 1 of 3)"
+                                    } else {
+                                        "Loudest apps (${state.noisyCount})"
+                                    },
+                                    style = MaterialTheme.typography.titleMedium
+                                )
+                                Text(
+                                    text = "Spots apps you ignore — mute in 1 tap.",
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -296,9 +362,9 @@ fun HomeScreen(
                     }
                 }
                 GroupedListItem(
-                    index = 2,
-                    count = 3,
-                    modifier = Modifier.clickable(onClick = onOpenPrivacyLog)
+                    index = 1,
+                    count = 2,
+                    modifier = Modifier.clickable(onClick = onOpenWhatCanSee)
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -306,9 +372,23 @@ fun HomeScreen(
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Row(modifier = Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.AutoMirrored.Outlined.ReceiptLong, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+                            Icon(
+                                painter = androidx.compose.ui.res.painterResource(
+                                    id = io.github.abhisekparichha.canm.core.designsystem.R.drawable.ic_zen_lotus_shield
+                                ),
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(22.dp)
+                            )
                             Spacer(modifier = Modifier.width(12.dp))
-                            Text("Privacy log", style = MaterialTheme.typography.titleMedium)
+                            Column {
+                                Text("Proof, not promises", style = MaterialTheme.typography.titleMedium)
+                                Text(
+                                    text = "Permissions, offline check & privacy log.",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
                         }
                         Icon(
                             Icons.AutoMirrored.Outlined.KeyboardArrowRight,
@@ -332,6 +412,9 @@ fun WhatAppCanSeeScreen(
     modifier: Modifier = Modifier
 ) {
     var confirmDelete by remember { mutableStateOf(false) }
+    val visiblePermissions = remember(state.permissionHealth) {
+        state.permissionHealth.filter { it.kind != PermissionKind.OVERLAY }
+    }
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),
@@ -344,10 +427,10 @@ fun WhatAppCanSeeScreen(
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Back")
                     }
-                    Text("What this app can see", style = MaterialTheme.typography.headlineSmall)
+                    Text("Proof, not promises", style = MaterialTheme.typography.headlineSmall)
                 }
                 Text(
-                    text = "This app has no internet permission, so nothing can leave your phone. It never touches your contacts, SMS messages, location, or photos.",
+                    text = "No internet permission means your data physically cannot leave this phone. Ever.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 4.dp)
@@ -355,16 +438,16 @@ fun WhatAppCanSeeScreen(
             }
         }
 
-        itemsIndexed(state.permissionHealth, key = { _, item -> item.kind.name }) { index, health ->
+        itemsIndexed(visiblePermissions, key = { _, item -> item.kind.name }) { index, health ->
             val (title, reads) = when (health.kind) {
                 PermissionKind.NOTIFICATION_ACCESS -> "Notification access" to "Checks which app posted an alert, its channel, category, and time. Message text is not saved by default (auto-deleted after 30 days)."
                 PermissionKind.USAGE_ACCESS -> "Usage access" to "Optional: reads app open/close times and unlock counts for screen time (auto-deleted after 90 days)."
                 PermissionKind.DND_ACCESS -> "Do Not Disturb access" to "Optional: runs one named quiet rule during pauses so muted alerts never make a brief sound."
                 PermissionKind.POST_NOTIFICATIONS -> "Post notifications" to "Lets this app send the quiet digest summaries or reminders you turn on."
-                PermissionKind.OVERLAY -> "Display over other apps" to "Optional: shows a reminder card when a feed-app session passes your chosen limit."
+                PermissionKind.OVERLAY -> "Display over other apps" to "Not used in this build."
                 PermissionKind.BATTERY_EXEMPTION -> "Keep running in background" to "Optional: stops phone battery settings from silently pausing notification filtering."
             }
-            GroupedListItem(index = index, count = state.permissionHealth.size) {
+            GroupedListItem(index = index, count = visiblePermissions.size) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -376,7 +459,7 @@ fun WhatAppCanSeeScreen(
                         Text(reads, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     OutlinedButton(onClick = { onOpenSettings(health.kind) }) {
-                        Text(if (health.granted) "Turn off" else "Turn on")
+                        Text(if (health.granted) "Manage" else "Turn on")
                     }
                 }
                 Spacer(modifier = Modifier.height(6.dp))
@@ -534,16 +617,16 @@ fun SettingsScreen(
         item {
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 SectionLabel("Digest & privacy")
-                GroupedListItem(index = 0, count = 3) {
+                GroupedListItem(index = 0, count = 2) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
-                            Text("Batched digest summaries", style = MaterialTheme.typography.titleMedium)
+                            Text("Calm digest (2×/day)", style = MaterialTheme.typography.titleMedium)
                             Text(
-                                text = "One quiet summary at $digestTimesLabel whenever alerts are held.",
+                                text = "Replace constant buzzing with two quiet check-ins at $digestTimesLabel.",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -560,7 +643,7 @@ fun SettingsScreen(
                         }
                     }
                 }
-                GroupedListItem(index = 1, count = 3) {
+                GroupedListItem(index = 1, count = 2) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -577,26 +660,6 @@ fun SettingsScreen(
                         Switch(
                             checked = state.globalState.storeHeldText,
                             onCheckedChange = onToggleStoreHeldText
-                        )
-                    }
-                }
-                GroupedListItem(index = 2, count = 3) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
-                            Text("Weekly summary notification", style = MaterialTheme.typography.titleMedium)
-                            Text(
-                                text = "Off by default. Never sends unrequested alerts.",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                        Switch(
-                            checked = state.globalState.weeklyInsightEnabled,
-                            onCheckedChange = onToggleWeeklyInsight
                         )
                     }
                 }

@@ -7,7 +7,7 @@ plugins {
 
 android {
     namespace = "io.github.abhisekparichha.canm.core.platform"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         minSdk = 26

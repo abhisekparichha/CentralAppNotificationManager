@@ -123,10 +123,10 @@ fun RuleModeControl(
     onModeSelected: (RuleMode) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val options: List<Triple<RuleMode, String, ImageVector>> = listOf(
-        Triple(RuleMode.ALLOW, "Allow", Icons.Outlined.NotificationsActive),
-        Triple(RuleMode.DIGEST, "Digest", Icons.Outlined.Schedule),
-        Triple(RuleMode.BLOCK, "Mute", Icons.Outlined.NotificationsOff)
+    val options: List<Triple<RuleMode, String, Int>> = listOf(
+        Triple(RuleMode.ALLOW, "Allow", R.drawable.ic_zen_lotus),
+        Triple(RuleMode.DIGEST, "Digest", R.drawable.ic_zen_stones),
+        Triple(RuleMode.BLOCK, "Mute", R.drawable.ic_zen_bowl)
     )
 
     val isInherited = mode == RuleMode.INHERIT
@@ -151,7 +151,7 @@ fun RuleModeControl(
             },
         horizontalArrangement = Arrangement.spacedBy(3.dp)
     ) {
-        options.forEachIndexed { index, (optionMode, title, icon) ->
+        options.forEachIndexed { index, (optionMode, title, iconRes) ->
             val isSelected = effectiveMode == optionMode
             val bgColor by animateColorAsState(
                 targetValue = when {
@@ -217,7 +217,7 @@ fun RuleModeControl(
                     horizontalArrangement = Arrangement.spacedBy(5.dp)
                 ) {
                     Icon(
-                        imageVector = icon,
+                        painter = androidx.compose.ui.res.painterResource(id = iconRes),
                         contentDescription = null,
                         tint = contentColor,
                         modifier = Modifier.size(16.dp)
@@ -287,18 +287,59 @@ fun ProofChip(
         tonalElevation = 0.dp
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+            modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(5.dp)
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             if (icon != null) {
                 Icon(
                     imageVector = icon,
                     contentDescription = null,
-                    modifier = Modifier.size(14.dp),
+                    modifier = Modifier.size(13.dp),
                     tint = MaterialTheme.colorScheme.primary
                 )
             }
+            Text(
+                text = text,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1
+            )
+        }
+    }
+}
+
+@Composable
+fun ProofChip(
+    text: String,
+    iconRes: Int,
+    modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null
+) {
+    val mod = if (onClick != null) {
+        modifier
+            .clip(RoundedCornerShape(10.dp))
+            .clickable(onClick = onClick)
+    } else {
+        modifier
+    }
+    Surface(
+        modifier = mod,
+        shape = RoundedCornerShape(10.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        tonalElevation = 0.dp
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            Icon(
+                painter = androidx.compose.ui.res.painterResource(id = iconRes),
+                contentDescription = null,
+                modifier = Modifier.size(13.dp),
+                tint = MaterialTheme.colorScheme.primary
+            )
             Text(
                 text = text,
                 style = MaterialTheme.typography.labelMedium,

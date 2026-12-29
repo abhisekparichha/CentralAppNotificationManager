@@ -6,7 +6,7 @@ plugins {
 
 android {
     namespace = "io.github.abhisekparichha.canm.core.designsystem"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         minSdk = 26
@@ -33,6 +33,7 @@ android {
 dependencies {
     api(project(":core:model"))
 
+    implementation(libs.androidx.core.ktx)
     implementation(platform(libs.androidx.compose.bom))
     api(libs.androidx.compose.ui)
     api(libs.androidx.compose.ui.graphics)

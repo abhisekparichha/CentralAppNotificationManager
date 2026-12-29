@@ -113,14 +113,24 @@ class AppsViewModel @Inject constructor(
         }
     }
 
+    fun applyCalmDefaults() {
+        viewModelScope.launch(Dispatchers.IO) {
+            val catDao = database.categoryDao()
+            catDao.updateMode(DefaultCategories.EMAIL_WORK, RuleMode.DIGEST.name)
+            catDao.updateMode(DefaultCategories.SOCIAL_MEDIA, RuleMode.DIGEST.name)
+            catDao.updateMode(DefaultCategories.SHOPPING_ORDERS, RuleMode.BLOCK.name)
+            catDao.updateMode(DefaultCategories.GAMES, RuleMode.BLOCK.name)
+        }
+    }
+
     fun openSystemNotificationSettings(packageName: String) {
         zenRuleController.openAppNotificationSettings(packageName)
     }
 }
 
 /**
- * Apps tab with M3 Expressive grouped containers, category drill-in detail,
- * and identical multi-modal 3-state RuleModeControl (Allow / Digest / Mute).
+ * Apps tab with 1-tap calm setup preset, active-first category ordering,
+ * collapsible empty buckets, and serene Zen 3-state RuleModeControl.
  */
 @Composable
 fun AppsScreen(
@@ -130,6 +140,7 @@ fun AppsScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     var query by remember { mutableStateOf("") }
     var selectedCategoryId by remember { mutableStateOf<String?>(null) }
+    var showEmptyCategories by remember { mutableStateOf(false) }
 
     val categoriesById = remember(state.categories) {
         state.categories.associateBy { it.id }
@@ -172,7 +183,7 @@ fun AppsScreen(
                     }
                     if (!selectedCategory.isProtected) {
                         Text(
-                            text = "Outlined buttons inherit the category rule above. Pick a button on any app to override it just for that app.",
+                            text = "Following category rule. Tap Digest or Mute to customize just this app.",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(horizontal = 4.dp)
@@ -217,6 +228,13 @@ fun AppsScreen(
             }
         }
     }
+    val activeCategories = remember(state.categories, state.countsByCategory) {
+        state.categories.filter { (state.countsByCategory[it.id] ?: 0) > 0 }
+    }
+    val emptyCategories = remember(state.categories, state.countsByCategory) {
+        state.categories.filter { (state.countsByCategory[it.id] ?: 0) == 0 }
+    }
+    val displayedCategories = if (activeCategories.isEmpty()) state.categories else activeCategories
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),
@@ -227,7 +245,7 @@ fun AppsScreen(
             Column(modifier = Modifier.padding(bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text("Apps", style = MaterialTheme.typography.headlineSmall)
                 Text(
-                    text = "Filters run on top of other apps without changing their own Android settings. App rules override category rules.",
+                    text = "Set a rule once. Keep what matters, batch the rest.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -270,51 +288,68 @@ fun AppsScreen(
             }
         } else {
             item {
-                SectionLabel("Categories")
+                FlatSectionCard(
+                    modifier = Modifier.padding(bottom = 10.dp),
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+                ) {
+                    Text("Recommended calm setup", style = MaterialTheme.typography.titleMedium)
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = "1 tap: Digest Email & Social · Mute Shopping & Games · Keep Calls, OTPs & Banks instant.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(modifier = Modifier.height(10.dp))
+                    androidx.compose.material3.Button(onClick = viewModel::applyCalmDefaults) {
+                        Text("Apply calm defaults")
+                    }
+                }
             }
-            itemsIndexed(state.categories, key = { _, c -> c.id }) { index, category ->
-                val count = state.countsByCategory[category.id] ?: 0
-                GroupedListItem(index = index, count = state.categories.size) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { selectedCategoryId = category.id }
-                            .padding(vertical = 2.dp),
-                        verticalAlignment = Alignment.CenterVertically
+            item {
+                SectionLabel(if (activeCategories.isNotEmpty()) "Active categories" else "Categories")
+            }
+            itemsIndexed(displayedCategories, key = { _, c -> c.id }) { index, category ->
+                CategoryRuleCard(
+                    index = index,
+                    count = displayedCategories.size,
+                    category = category,
+                    appCount = state.countsByCategory[category.id] ?: 0,
+                    onOpen = { selectedCategoryId = category.id },
+                    onModeSelected = { mode -> viewModel.setCategoryRule(category.id, mode) }
+                )
+            }
+            if (activeCategories.isNotEmpty() && emptyCategories.isNotEmpty()) {
+                item {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    FlatSectionCard(
+                        modifier = Modifier.clickable { showEmptyCategories = !showEmptyCategories }
                     ) {
-                        CategoryDot(colorHex = category.colorHex)
-                        Spacer(modifier = Modifier.width(10.dp))
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(category.name, style = MaterialTheme.typography.titleMedium)
-                            val subtitle = if (category.isProtected) {
-                                "$count apps · always allowed"
-                            } else {
-                                "$count apps · ${ruleModeLabel(effectiveCategoryRule(category.notifMode))}"
-                            }
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
                             Text(
-                                text = subtitle,
-                                style = MaterialTheme.typography.labelMedium,
+                                text = "More categories (${emptyCategories.size} empty)",
+                                style = MaterialTheme.typography.titleMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
+                            Text(
+                                text = if (showEmptyCategories) "Hide" else "Show",
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.primary
+                            )
                         }
-                        Icon(
-                            Icons.AutoMirrored.Outlined.KeyboardArrowRight,
-                            contentDescription = "Open ${category.name}",
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
                     }
-                    Spacer(modifier = Modifier.height(10.dp))
-                    if (category.isProtected) {
-                        Text(
-                            text = "Protected — calls, messages, and banking alerts always pass through.",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    } else {
-                        RuleModeControl(
-                            label = category.name,
-                            mode = category.notifMode,
-                            inheritedMode = RuleMode.ALLOW,
+                }
+                if (showEmptyCategories) {
+                    itemsIndexed(emptyCategories, key = { _, c -> c.id }) { index, category ->
+                        CategoryRuleCard(
+                            index = index,
+                            count = emptyCategories.size,
+                            category = category,
+                            appCount = 0,
+                            onOpen = { selectedCategoryId = category.id },
                             onModeSelected = { mode -> viewModel.setCategoryRule(category.id, mode) }
                         )
                     }
@@ -330,6 +365,61 @@ fun AppsScreen(
                     )
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun CategoryRuleCard(
+    index: Int,
+    count: Int,
+    category: AppCategory,
+    appCount: Int,
+    onOpen: () -> Unit,
+    onModeSelected: (RuleMode) -> Unit
+) {
+    GroupedListItem(index = index, count = count) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(onClick = onOpen)
+                .padding(vertical = 2.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            CategoryDot(colorHex = category.colorHex)
+            Spacer(modifier = Modifier.width(10.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(category.name, style = MaterialTheme.typography.titleMedium)
+                val subtitle = if (category.isProtected) {
+                    val protectedCopy = if (category.id == DefaultCategories.MONEY_SECURITY) {
+                        "Always breaks through — bank alerts, UPI & OTPs."
+                    } else {
+                        "Always breaks through — calls, SMS, WhatsApp & chats."
+                    }
+                    "$appCount apps · $protectedCopy"
+                } else {
+                    "$appCount apps · ${ruleModeLabel(effectiveCategoryRule(category.notifMode))}"
+                }
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            Icon(
+                Icons.AutoMirrored.Outlined.KeyboardArrowRight,
+                contentDescription = "Open ${category.name}",
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        if (!category.isProtected) {
+            Spacer(modifier = Modifier.height(10.dp))
+            RuleModeControl(
+                label = category.name,
+                mode = category.notifMode,
+                inheritedMode = RuleMode.ALLOW,
+                onModeSelected = onModeSelected
+            )
         }
     }
 }
@@ -377,8 +467,13 @@ private fun AppRuleRow(
         )
         Spacer(modifier = Modifier.height(8.dp))
         if (isProtected) {
+            val copy = if (category?.id == DefaultCategories.MONEY_SECURITY) {
+                "Always breaks through so you never miss bank alerts, UPI, or OTPs."
+            } else {
+                "Always breaks through so you never miss calls, SMS, or chats."
+            }
             Text(
-                text = "Always allowed so you never miss calls, messages, or bank OTPs.",
+                text = copy,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -389,17 +484,23 @@ private fun AppRuleRow(
                 inheritedMode = inheritedMode,
                 onModeSelected = onModeSelected
             )
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                androidx.compose.material3.TextButton(onClick = onOpenSystemSettings) {
-                    Text("Mute in Android settings", style = MaterialTheme.typography.labelMedium)
-                }
-                if (isOverridden) {
-                    androidx.compose.material3.TextButton(onClick = onResetToCategory) {
-                        Text("Reset to category", style = MaterialTheme.typography.labelMedium)
+            if (isOverridden || app.notifMode == RuleMode.BLOCK) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    if (app.notifMode == RuleMode.BLOCK) {
+                        androidx.compose.material3.TextButton(onClick = onOpenSystemSettings) {
+                            Text("Mute in Android settings", style = MaterialTheme.typography.labelMedium)
+                        }
+                    } else {
+                        Spacer(modifier = Modifier.width(1.dp))
+                    }
+                    if (isOverridden) {
+                        androidx.compose.material3.TextButton(onClick = onResetToCategory) {
+                            Text("Reset to category", style = MaterialTheme.typography.labelMedium)
+                        }
                     }
                 }
             }
