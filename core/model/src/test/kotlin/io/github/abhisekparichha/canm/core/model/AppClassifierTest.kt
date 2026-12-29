@@ -64,4 +64,13 @@ class AppClassifierTest {
         assertEquals(DefaultCategories.OTHER, fallback.categoryId)
         assertEquals(CategorySource.FALLBACK, fallback.source)
     }
+
+    @Test
+    fun `ambiguous substrings do not falsely escalate into protected categories`() {
+        assertEquals(DefaultCategories.OTHER, classifier.classify(AppSignals("com.example.recall", "Recall")).categoryId)
+        assertEquals(DefaultCategories.OTHER, classifier.classify(AppSignals("com.example.investigate", "Investigate")).categoryId)
+        assertEquals(DefaultCategories.OTHER, classifier.classify(AppSignals("com.example.chatterbox", "Chatterbox")).categoryId)
+        assertEquals(DefaultCategories.MONEY_SECURITY, classifier.classify(AppSignals("com.example.pay", "Pay")).categoryId)
+        assertEquals(DefaultCategories.PEOPLE_CALLS, classifier.classify(AppSignals("com.example.chat", "Chat")).categoryId)
+    }
 }

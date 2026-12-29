@@ -463,10 +463,14 @@ fun PrivacyLogScreen(
             }
         } else {
             itemsIndexed(state.privacyLog, key = { _, entry -> entry.id }) { index, entry ->
+                val safeLine = io.github.abhisekparichha.canm.core.model.NotificationTextSanitizer
+                    .sanitizeSingleLine(PrivacyLogFormatter.formatLine(entry), 300)
+                    .orEmpty()
                 GroupedListItem(index = index, count = state.privacyLog.size) {
                     Text(
-                        text = PrivacyLogFormatter.formatLine(entry),
-                        style = MaterialTheme.typography.bodyMedium
+                        text = safeLine,
+                        style = MaterialTheme.typography.bodyMedium,
+                        maxLines = 4
                     )
                 }
             }

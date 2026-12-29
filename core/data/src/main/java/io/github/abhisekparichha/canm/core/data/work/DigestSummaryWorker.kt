@@ -50,6 +50,7 @@ class DigestSummaryWorker @AssistedInject constructor(
             ?: (now - 12 * 60 * 60 * 1000L)
 
         val newlyHeld = database.heldNotificationDao().getAfter(lastDigestAt).map { it.toDomain() }
+        var shouldAdvanceCursor = newlyHeld.isEmpty()
         if (newlyHeld.isNotEmpty() && canPostNotifications()) {
             val apps = database.appDao().observeAll().first()
             val categories = database.categoryDao().observeAll().first()
@@ -62,19 +63,24 @@ class DigestSummaryWorker @AssistedInject constructor(
 
             if (summary != null) {
                 ensureChannel()
-                postSummaryNotification(summary.title, summary.body)
-                database.privacyLogDao().insert(
-                    PrivacyLogEntity(
-                        timestampMillis = now,
-                        action = PrivacyAction.ALLOWED_NOTIFICATION.name,
-                        appLabel = "Digest",
-                        detail = PrivacyLogFormatter.digestDeliveredDetail(summary.totalHeld)
+                val posted = postSummaryNotification(summary.title, summary.body)
+                if (posted) {
+                    shouldAdvanceCursor = true
+                    database.privacyLogDao().insert(
+                        PrivacyLogEntity(
+                            timestampMillis = now,
+                            action = PrivacyAction.ALLOWED_NOTIFICATION.name,
+                            appLabel = "Digest",
+                            detail = PrivacyLogFormatter.digestDeliveredDetail(summary.totalHeld)
+                        )
                     )
-                )
+                }
             }
         }
 
-        settingsRepository.setLastDigestAtMillis(now)
+        if (shouldAdvanceCursor) {
+            settingsRepository.setLastDigestAtMillis(now)
+        }
         DigestScheduler.scheduleNext(applicationContext, state.digestTimesMinutes, now)
         return Result.success()
     }
@@ -102,7 +108,7 @@ class DigestSummaryWorker @AssistedInject constructor(
         nm.createNotificationChannel(channel)
     }
 
-    private fun postSummaryNotification(title: String, body: String) {
+    private fun postSummaryNotification(title: String, body: String): Boolean {
         val launchIntent = applicationContext.packageManager
             .getLaunchIntentForPackage(applicationContext.packageName)
             ?.apply {
@@ -130,8 +136,12 @@ class DigestSummaryWorker @AssistedInject constructor(
             .setContentIntent(pendingIntent)
             .build()
 
-        if (canPostNotifications()) {
-            NotificationManagerCompat.from(applicationContext).notify(NOTIFICATION_ID, notification)
+        return if (canPostNotifications()) {
+            runCatching {
+                NotificationManagerCompat.from(applicationContext).notify(NOTIFICATION_ID, notification)
+            }.isSuccess
+        } else {
+            false
         }
     }
 

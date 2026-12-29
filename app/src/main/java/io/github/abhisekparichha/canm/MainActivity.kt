@@ -55,8 +55,10 @@ class MainActivity : ComponentActivity() {
     @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        pendingRouteState.value = intent?.getStringExtra(
-            io.github.abhisekparichha.canm.core.data.work.DigestScheduler.EXTRA_OPEN_ROUTE
+        pendingRouteState.value = sanitizeExternalRoute(
+            intent?.getStringExtra(
+                io.github.abhisekparichha.canm.core.data.work.DigestScheduler.EXTRA_OPEN_ROUTE
+            )
         )
         setContent {
             val viewModel: MainViewModel = hiltViewModel()
@@ -78,14 +80,29 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: android.content.Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        pendingRouteState.value = intent.getStringExtra(
-            io.github.abhisekparichha.canm.core.data.work.DigestScheduler.EXTRA_OPEN_ROUTE
+        pendingRouteState.value = sanitizeExternalRoute(
+            intent.getStringExtra(
+                io.github.abhisekparichha.canm.core.data.work.DigestScheduler.EXTRA_OPEN_ROUTE
+            )
         )
     }
 
     override fun onResume() {
         super.onResume()
         mainViewModelRef?.refreshPermissions()
+    }
+
+    companion object {
+        private val ALLOWED_EXTERNAL_ROUTES: Set<String> = setOf(
+            io.github.abhisekparichha.canm.core.data.work.DigestScheduler.ROUTE_HELD
+        )
+
+        /**
+         * Restricts external/notification intent routes to an explicit allowlist
+         * so exported MainActivity cannot crash or force-navigate to arbitrary routes.
+         */
+        fun sanitizeExternalRoute(rawRoute: String?): String? =
+            rawRoute?.takeIf { it in ALLOWED_EXTERNAL_ROUTES }
     }
 }
 
@@ -104,8 +121,11 @@ private fun CanmRootApp(
     var pendingRationale by remember { mutableStateOf<PermissionKind?>(null) }
 
     androidx.compose.runtime.LaunchedEffect(pendingRoute, state.isLoaded) {
-        if (pendingRoute != null && state.isLoaded) {
-            navController.navigate(pendingRoute) { launchSingleTop = true }
+        val safeRoute = MainActivity.sanitizeExternalRoute(pendingRoute)
+        if (safeRoute != null && state.isLoaded) {
+            runCatching { navController.navigate(safeRoute) { launchSingleTop = true } }
+            onPendingRouteConsumed()
+        } else if (pendingRoute != null) {
             onPendingRouteConsumed()
         }
     }

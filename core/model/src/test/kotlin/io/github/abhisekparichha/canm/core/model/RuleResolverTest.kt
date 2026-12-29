@@ -177,4 +177,71 @@ class RuleResolverTest {
         assertEquals("50% off", heldOptIn.title)
         assertEquals("Sale ends soon", heldOptIn.text)
     }
+
+    @Test
+    fun `untrusted app cannot spoof call, alarm, or message categories to bypass BLOCK_ALL`() {
+        val promoApp = myntra.copy(notifMode = RuleMode.ALLOW)
+        val globalBlock = GlobalState(masterMode = MasterMode.BLOCK_ALL)
+
+        for (spoofed in listOf("call", "alarm", "msg")) {
+            val decision = RuleResolver.resolve(
+                notification = IncomingNotificationContext(
+                    packageName = promoApp.packageName,
+                    notificationCategory = spoofed,
+                    isTrustedCategorySource = false
+                ),
+                globalState = globalBlock,
+                app = promoApp,
+                category = shopping,
+                isNoisyMember = false
+            )
+            assertEquals("Expected BLOCK for spoofed category=$spoofed", RuleMode.BLOCK, decision.action)
+        }
+    }
+
+    @Test
+    fun `explicit app block overrides protected category unless app itself is role protected`() {
+        val money = AppCategory(DefaultCategories.MONEY_SECURITY, "Money & security", 0xFF1F6E8C, isProtected = true)
+        val noisyFinApp = AppEntry("com.example.loans", "Loans", money.id, CategorySource.CURATED, notifMode = RuleMode.BLOCK)
+        assertEquals(
+            RuleMode.BLOCK,
+            RuleResolver.resolve(
+                notification = IncomingNotificationContext(noisyFinApp.packageName, isBankingOtpOrAlert = true),
+                globalState = GlobalState(),
+                app = noisyFinApp,
+                category = money,
+                isNoisyMember = false
+            ).action
+        )
+
+        val roleProtectedSms = AppEntry(
+            "com.google.android.apps.messaging", "Messages", people.id, CategorySource.CURATED,
+            notifMode = RuleMode.BLOCK, protection = ProtectionMode.PROTECTED
+        )
+        assertEquals(
+            RuleMode.ALLOW,
+            RuleResolver.resolve(
+                notification = IncomingNotificationContext(roleProtectedSms.packageName, notificationCategory = "msg"),
+                globalState = GlobalState(masterMode = MasterMode.BLOCK_ALL),
+                app = roleProtectedSms,
+                category = people,
+                isNoisyMember = false
+            ).action
+        )
+    }
+
+    @Test
+    fun `buildHeldNotification strips bidi overrides and truncates oversized text`() {
+        val held = RuleResolver.buildHeldNotification(
+            notificationKey = "k".repeat(400),
+            packageName = "com.myntra.android",
+            title = "Sale\u202E",
+            text = "x".repeat(1200),
+            postedAtMillis = 1000L,
+            storeHeldText = true
+        )
+        assertEquals("Sale", held.title)
+        assertEquals(NotificationTextSanitizer.MAX_TEXT_LENGTH, held.text!!.length)
+        assertEquals(NotificationTextSanitizer.MAX_KEY_LENGTH, held.notificationKey.length)
+    }
 }

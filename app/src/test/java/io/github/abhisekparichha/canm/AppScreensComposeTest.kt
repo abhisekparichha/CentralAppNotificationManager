@@ -153,4 +153,30 @@ class AppScreensComposeTest {
         assertEquals(PermissionKind.POST_NOTIFICATIONS, requestedKind)
         composeRule.onNodeWithText("None").performScrollTo().assertExists()
     }
+
+    @Test
+    fun `MainActivity sanitizeExternalRoute allowlists only safe routes`() {
+        assertEquals("held", MainActivity.sanitizeExternalRoute("held"))
+        assertEquals(null, MainActivity.sanitizeExternalRoute("first_launch"))
+        assertEquals(null, MainActivity.sanitizeExternalRoute("privacy_log"))
+        assertEquals(null, MainActivity.sanitizeExternalRoute("../invalid"))
+        assertEquals(null, MainActivity.sanitizeExternalRoute(null))
+    }
+
+    @Test
+    fun `PrivacyLogScreen strips bidi override characters from rendered entries`() {
+        val state = HomeUiState(
+            isLoaded = true,
+            globalState = TestFixtures.globalState(),
+            privacyLog = listOf(
+                PrivacyLogEntry(1, 0L, PrivacyAction.MUTED_NOTIFICATION, "BadApp", "Muted Bad\u202EApp notification")
+            )
+        )
+        composeRule.setContent {
+            CanmTheme {
+                PrivacyLogScreen(state = state)
+            }
+        }
+        composeRule.onNodeWithText("Muted BadApp notification", substring = true).assertExists()
+    }
 }

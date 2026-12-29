@@ -9,7 +9,13 @@ data class IncomingNotificationContext(
     val isOngoing: Boolean = false,
     val isForegroundService: Boolean = false,
     val isStarredContact: Boolean = false,
-    val isBankingOtpOrAlert: Boolean = false
+    val isBankingOtpOrAlert: Boolean = false,
+    /**
+     * True when the posting app is trusted to self-report sensitive categories ("call", "alarm", "msg").
+     * Callers inspecting untrusted third-party StatusBarNotifications should set this to false unless
+     * the app holds a verified role, is curated/protected, or is explicitly allow-listed.
+     */
+    val isTrustedCategorySource: Boolean = true
 )
 
 data class RuleDecision(
@@ -23,7 +29,7 @@ data class RuleDecision(
  * Precedence: App > Noisy Apps > Category > Global.
  * Exceptions:
  *  - Ongoing, foreground-service, and our own notifications are always skipped.
- *  - Calls and alarms are always allowed (cannot be blocked even during block-all or quiet time).
+ *  - Calls and alarms from trusted sources are always allowed (cannot be blocked even during block-all or quiet time).
  *  - Global block-all overrides explicit App/Category ALLOW except for the Always Allow list.
  */
 object RuleResolver {
@@ -49,23 +55,30 @@ object RuleResolver {
             return RuleDecision(RuleMode.ALLOW, "Ongoing or foreground service", skipped = true)
         }
 
-        // 2. Hard safety guarantee: calls and alarms always get through.
-        val isCallOrAlarm = notification.notificationCategory in ALWAYS_ALLOWED_CATEGORIES ||
-            category?.id == DefaultCategories.PEOPLE_CALLS && notification.notificationCategory == "call"
-        if (isCallOrAlarm) {
+        val appMode = app?.notifMode ?: RuleMode.INHERIT
+        val explicitAppBlock = appMode == RuleMode.BLOCK && app?.protection != ProtectionMode.PROTECTED
+
+        // 2. Hard safety guarantee: calls and alarms from trusted sources always get through.
+        // Untrusted apps cannot spoof CATEGORY_CALL / CATEGORY_ALARM to bypass mute or block-all rules.
+        val isTrustedCallOrAlarm = notification.isTrustedCategorySource &&
+            notification.notificationCategory in ALWAYS_ALLOWED_CATEGORIES &&
+            !explicitAppBlock
+        if (isTrustedCallOrAlarm) {
             return RuleDecision(RuleMode.ALLOW, "Calls and alarms are always allowed")
         }
 
         // 3. Always-allow list protection (banking OTPs, starred contacts, SMS/messengers,
         // protected categories like People & calls / Money & security, and user always-allow apps).
-        val isProtectedEntity = category?.isProtected == true ||
-            app?.protection == ProtectionMode.PROTECTED
-        val isMessageAlert = notification.notificationCategory == "msg" &&
+        // Explicit per-app BLOCK overrides category-level protection (unless the app itself is role/user PROTECTED).
+        val isProtectedEntity = app?.protection == ProtectionMode.PROTECTED ||
+            (category?.isProtected == true && !explicitAppBlock && app?.protection != ProtectionMode.UNPROTECTED)
+        val isMessageAlert = notification.isTrustedCategorySource &&
+            notification.notificationCategory == "msg" &&
             app?.protection != ProtectionMode.UNPROTECTED &&
-            app?.notifMode != RuleMode.BLOCK
+            !explicitAppBlock
         val isAlwaysAllowed = notification.packageName in globalState.alwaysAllowPackages ||
             notification.isStarredContact ||
-            notification.isBankingOtpOrAlert ||
+            (notification.isBankingOtpOrAlert && !explicitAppBlock) ||
             isProtectedEntity ||
             isMessageAlert
 
@@ -81,14 +94,13 @@ object RuleResolver {
         // 5. Quiet-time overlay silences/blocks non-allowed categories & apps.
         if (activeQuietSchedule != null && activeQuietSchedule.enabled) {
             val allowedBySchedule = notification.packageName in activeQuietSchedule.allowedPackages ||
-                (category != null && category.id in activeQuietSchedule.allowedCategoryIds)
+                (category != null && category.id in activeQuietSchedule.allowedCategoryIds && !explicitAppBlock)
             if (!allowedBySchedule) {
                 return RuleDecision(RuleMode.BLOCK, "Quiet time: ${activeQuietSchedule.name}")
             }
         }
 
         // 6. Most specific explicit rule wins: App > Noisy Apps > Category > Global ALLOW.
-        val appMode = app?.notifMode ?: RuleMode.INHERIT
         if (appMode != RuleMode.INHERIT) {
             return RuleDecision(appMode, "App rule")
         }
@@ -107,6 +119,7 @@ object RuleResolver {
 
     /**
      * Metadata-only policy (PLAN.md §8b b): title and text are dropped unless user opted in.
+     * Opt-in text and notification keys are bounded and stripped of bidi/control chars.
      */
     fun buildHeldNotification(
         notificationKey: String,
@@ -116,10 +129,10 @@ object RuleResolver {
         postedAtMillis: Long,
         storeHeldText: Boolean
     ): HeldNotification = HeldNotification(
-        notificationKey = notificationKey,
+        notificationKey = NotificationTextSanitizer.sanitizeKey(notificationKey),
         packageName = packageName,
-        title = if (storeHeldText) title else null,
-        text = if (storeHeldText) text else null,
+        title = if (storeHeldText) NotificationTextSanitizer.sanitizeSingleLine(title, NotificationTextSanitizer.MAX_TITLE_LENGTH) else null,
+        text = if (storeHeldText) NotificationTextSanitizer.sanitizeText(text, NotificationTextSanitizer.MAX_TEXT_LENGTH) else null,
         postedAtMillis = postedAtMillis
     )
 }

@@ -2,6 +2,8 @@ package io.github.abhisekparichha.canm.core.data.db
 
 import androidx.room.Database
 import androidx.room.RoomDatabase
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
     entities = [
@@ -18,7 +20,7 @@ import androidx.room.RoomDatabase
         PrivacyLogEntity::class,
         TrackingGapEntity::class
     ],
-    version = 1,
+    version = 2,
     exportSchema = true
 )
 abstract class CanmDatabase : RoomDatabase() {
@@ -33,4 +35,14 @@ abstract class CanmDatabase : RoomDatabase() {
     abstract fun nudgeEventDao(): NudgeEventDao
     abstract fun privacyLogDao(): PrivacyLogDao
     abstract fun trackingGapDao(): TrackingGapDao
+
+    companion object {
+        val MIGRATION_1_2 = object : Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_notification_events_notificationKey` ON `notification_events` (`notificationKey`)"
+                )
+            }
+        }
+    }
 }

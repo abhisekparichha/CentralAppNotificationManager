@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
+import androidx.room.withTransaction
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import io.github.abhisekparichha.canm.core.data.db.CanmDatabase
@@ -38,24 +39,27 @@ class UsageSyncWorker @AssistedInject constructor(
             .toEpochMilli()
 
         val lastSync = settingsRepository.getLastUsageSyncAtMillis()
+        val earliestAllowed = now - MAX_LOOKBACK_MILLIS
         val windowStart = if (lastSync > 0L) {
-            minOf(startOfToday, lastSync - OVERLAP_MILLIS)
+            maxOf(earliestAllowed, minOf(startOfToday, lastSync - OVERLAP_MILLIS))
         } else {
             now - INITIAL_LOOKBACK_MILLIS
         }
 
         val summary = usageStatsCollector.collect(windowStart, now) ?: return Result.success()
-        database.usageSessionDao().deleteStartingFrom(windowStart)
-        if (summary.sessions.isNotEmpty()) {
-            database.usageSessionDao().insertAll(
-                summary.sessions.map { s ->
-                    UsageSessionEntity(
-                        packageName = s.packageName,
-                        startMillis = s.startMillis,
-                        endMillis = s.endMillis
-                    )
-                }
-            )
+        database.withTransaction {
+            database.usageSessionDao().deleteStartingFrom(windowStart)
+            if (summary.sessions.isNotEmpty()) {
+                database.usageSessionDao().insertAll(
+                    summary.sessions.map { s ->
+                        UsageSessionEntity(
+                            packageName = s.packageName,
+                            startMillis = s.startMillis,
+                            endMillis = s.endMillis
+                        )
+                    }
+                )
+            }
         }
         settingsRepository.setLastUsageSyncAtMillis(now)
         return Result.success()
@@ -64,5 +68,6 @@ class UsageSyncWorker @AssistedInject constructor(
     private companion object {
         const val OVERLAP_MILLIS = 5 * 60 * 1000L
         const val INITIAL_LOOKBACK_MILLIS = 24 * 60 * 60 * 1000L
+        const val MAX_LOOKBACK_MILLIS = 7 * 24 * 60 * 60 * 1000L
     }
 }

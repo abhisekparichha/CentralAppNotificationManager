@@ -160,10 +160,10 @@ class AppClassifier(
     }
 
     private companion object {
-        val PEOPLE_KEYWORDS = Regex("(chat|messenger|dialer|phone|sms|call)")
-        val MONEY_SECURITY_KEYWORDS = Regex("(bank|pay|upi|wallet|finance|invest|insur|broking|stock|loan|credit|authenticator|authy|bitwarden)")
-        val EMAIL_WORK_KEYWORDS = Regex("(mail|calendar|\\bcal\\b|\\.cal$|alarm|clock|deskclock|sleep)")
+        val PEOPLE_KEYWORDS = Regex("((?:^|[._-])(chat|sms|call)(?:$|[._-])|messenger|dialer|phone)")
+        val MONEY_SECURITY_KEYWORDS = Regex("((?:^|[._-])(pay|upi|loan|invest)(?:$|[._-])|bank|wallet|finance|insur|broking|stock|credit|authenticator|authy|bitwarden)")
+        val EMAIL_WORK_KEYWORDS = Regex("(mail|calendar|(?:^|[._-])cal(?:$|[._-])|alarm|clock|deskclock|sleep)")
         val SHOPPING_ORDERS_KEYWORDS = Regex("(shop|mart|cart|store|grocery|bazaar|market|food|pizza|burger|biryani|meal|diner|delivery|kitchen|restaurant)")
-        val NEWS_TOOLS_KEYWORDS = Regex("(news|train|rail|bus|flight|hotel|cab|ride|trip|travel|booking|metro|health|fitness|\\bfit\\b|pharma|meds|clinic|doctor|yoga|periodtracker|vpn|calc|speedtest|translate|files|locker|scanner|browser|lens)")
+        val NEWS_TOOLS_KEYWORDS = Regex("(news|train|rail|bus|flight|hotel|cab|ride|trip|travel|booking|metro|health|fitness|(?:^|[._-])fit(?:$|[._-])|pharma|meds|clinic|doctor|yoga|periodtracker|vpn|calc|speedtest|translate|files|locker|scanner|browser|lens)")
     }
 }

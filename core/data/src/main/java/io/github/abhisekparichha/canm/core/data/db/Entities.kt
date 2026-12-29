@@ -100,7 +100,7 @@ data class AppEntity(
 
 @Entity(
     tableName = "notification_events",
-    indices = [Index("packageName"), Index("postedAtMillis")]
+    indices = [Index("packageName"), Index("postedAtMillis"), Index("notificationKey")]
 )
 data class NotificationEventEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0L,

@@ -1,13 +1,12 @@
-# Template metadata for submitting to https://gitlab.com/fdroid/fdroiddata
-# Copy this file to metadata/io.github.abhisekparichha.canm.yml in your fdroiddata fork
-# AFTER making the GitHub repository public and pushing the v0.1.0-alpha01 tag.
-# Fastlane metadata (title, descriptions, icon, changelog) is pulled automatically
-# from fastlane/metadata/android/en-US/ in the tagged source commit.
+# Template metadata matching https://gitlab.com/fdroid/fdroiddata/-/merge_requests/64724
+# Note: fdroiddata requires the full 40-char commit hash of the tagged release
+# in the `commit:` field (replace `v0.1.0-alpha02` with `git rev-parse v0.1.0-alpha02^{}`).
 
 Categories:
-  - System
-  - Time
+  - Notification
+  - Digital Wellbeing
 License: GPL-3.0-only
+AuthorName: abhisekparichha
 SourceCode: https://github.com/abhisekparichha/CentralAppNotificationManager
 IssueTracker: https://github.com/abhisekparichha/CentralAppNotificationManager/issues
 Changelog: https://github.com/abhisekparichha/CentralAppNotificationManager/releases
@@ -18,14 +17,14 @@ RepoType: git
 Repo: https://github.com/abhisekparichha/CentralAppNotificationManager.git
 
 Builds:
-  - versionName: 0.1.0-alpha01
-    versionCode: 1
-    commit: v0.1.0-alpha01
+  - versionName: 0.1.0-alpha02
+    versionCode: 2
+    commit: v0.1.0-alpha02
     subdir: app
     gradle:
       - yes
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
-CurrentVersion: 0.1.0-alpha01
-CurrentVersionCode: 1
+CurrentVersion: 0.1.0-alpha02
+CurrentVersionCode: 2

@@ -1,0 +1,6 @@
+Security hardening (0.1.0-alpha02):
+- Allowlisted external intent routes in MainActivity
+- Blocked spoofed call/alarm/msg category bypasses and promo banking exemptions
+- Purged opt-in held notification text once read
+- Added SQLCipher key sync/commit/recovery, DataStore corruption handler, and DB v2 notificationKey index
+- Sanitized bidi/control chars, bounded DB/memory queries, and made UsageSyncWorker transactional

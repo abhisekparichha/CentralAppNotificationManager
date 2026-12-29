@@ -47,7 +47,10 @@ class AppInventoryProvider @Inject constructor(
             if (pkg == context.packageName || !seen.add(pkg)) return@mapNotNull null
 
             val appInfo = info.activityInfo.applicationInfo
-            val label = info.loadLabel(pm)?.toString().orEmpty().ifBlank { pkg }
+            val label = io.github.abhisekparichha.canm.core.model.NotificationTextSanitizer.sanitizeLabel(
+                info.loadLabel(pm)?.toString(),
+                pkg
+            )
             val signals = AppSignals(
                 packageName = pkg,
                 label = label,

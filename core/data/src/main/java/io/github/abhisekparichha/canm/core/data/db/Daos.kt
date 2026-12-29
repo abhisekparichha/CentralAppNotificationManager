@@ -66,7 +66,7 @@ interface NotificationEventDao {
     @Query("UPDATE notification_events SET removedAtMillis = :removedAt, removalReason = :reason WHERE notificationKey = :key AND removedAtMillis IS NULL")
     suspend fun markRemoved(key: String, removedAt: Long, reason: String)
 
-    @Query("SELECT * FROM notification_events WHERE postedAtMillis >= :sinceMillis ORDER BY postedAtMillis DESC")
+    @Query("SELECT * FROM notification_events WHERE postedAtMillis >= :sinceMillis ORDER BY postedAtMillis DESC LIMIT 5000")
     suspend fun getSince(sinceMillis: Long): List<NotificationEventEntity>
 
     @Query("SELECT COUNT(*) FROM notification_events WHERE postedAtMillis >= :sinceMillis")
@@ -135,7 +135,7 @@ interface HeldNotificationDao {
     @Insert
     suspend fun insert(entity: HeldNotificationEntity): Long
 
-    @Query("SELECT * FROM held_notifications WHERE postedAtMillis >= :sinceMillis ORDER BY postedAtMillis DESC")
+    @Query("SELECT * FROM held_notifications WHERE postedAtMillis >= :sinceMillis ORDER BY postedAtMillis DESC LIMIT 500")
     fun observeSince(sinceMillis: Long): Flow<List<HeldNotificationEntity>>
 
     @Query("SELECT * FROM held_notifications WHERE postedAtMillis > :afterMillis ORDER BY postedAtMillis DESC")

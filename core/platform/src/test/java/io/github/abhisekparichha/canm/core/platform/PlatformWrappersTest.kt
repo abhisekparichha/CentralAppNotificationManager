@@ -118,4 +118,70 @@ class PlatformWrappersTest {
             )
         )
     }
+
+    @Test
+    fun `CanmNotificationListener restricts sensitive category trust and banking OTP bypass`() {
+        assertFalse(
+            CanmNotificationListener.isTrustedForSensitiveCategory(
+                packageName = "com.myntra.android",
+                appProtection = io.github.abhisekparichha.canm.core.model.ProtectionMode.AUTO,
+                categoryIsProtected = false,
+                curatedNotificationDriven = false,
+                alwaysAllowPackages = emptySet()
+            )
+        )
+        assertTrue(
+            CanmNotificationListener.isTrustedForSensitiveCategory(
+                packageName = "com.whatsapp",
+                appProtection = io.github.abhisekparichha.canm.core.model.ProtectionMode.AUTO,
+                categoryIsProtected = true,
+                curatedNotificationDriven = true,
+                alwaysAllowPackages = emptySet()
+            )
+        )
+        assertFalse(
+            CanmNotificationListener.isBankingOtpEligible(
+                categoryId = io.github.abhisekparichha.canm.core.model.DefaultCategories.MONEY_SECURITY,
+                appSource = io.github.abhisekparichha.canm.core.model.CategorySource.CURATED,
+                appProtection = io.github.abhisekparichha.canm.core.model.ProtectionMode.AUTO,
+                appMode = io.github.abhisekparichha.canm.core.model.RuleMode.INHERIT,
+                channelId = "loan_offers_promo",
+                category = null
+            )
+        )
+        assertFalse(
+            CanmNotificationListener.isBankingOtpEligible(
+                categoryId = io.github.abhisekparichha.canm.core.model.DefaultCategories.MONEY_SECURITY,
+                appSource = io.github.abhisekparichha.canm.core.model.CategorySource.KEYWORD,
+                appProtection = io.github.abhisekparichha.canm.core.model.ProtectionMode.AUTO,
+                appMode = io.github.abhisekparichha.canm.core.model.RuleMode.INHERIT,
+                channelId = "alerts",
+                category = null
+            )
+        )
+        assertTrue(
+            CanmNotificationListener.isBankingOtpEligible(
+                categoryId = io.github.abhisekparichha.canm.core.model.DefaultCategories.MONEY_SECURITY,
+                appSource = io.github.abhisekparichha.canm.core.model.CategorySource.CURATED,
+                appProtection = io.github.abhisekparichha.canm.core.model.ProtectionMode.AUTO,
+                appMode = io.github.abhisekparichha.canm.core.model.RuleMode.INHERIT,
+                channelId = "otp_alerts",
+                category = null
+            )
+        )
+    }
+
+    @Test
+    fun `UsageStatsCollector returns null safely when usage access is missing`() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val appOps = context.getSystemService(Context.APP_OPS_SERVICE) as android.app.AppOpsManager
+        shadowOf(appOps).setMode(
+            android.app.AppOpsManager.OPSTR_GET_USAGE_STATS,
+            android.os.Process.myUid(),
+            context.packageName,
+            android.app.AppOpsManager.MODE_IGNORED
+        )
+        val collector = UsageStatsCollector(context, PermissionStatusProvider(context))
+        assertEquals(null, collector.collect(0L, System.currentTimeMillis()))
+    }
 }

@@ -30,10 +30,11 @@ class UsageStatsCollector @Inject constructor(
             ?: return null
 
         val rawEvents = mutableListOf<RawUsageEvent>()
-        val usageEvents = usm.queryEvents(startMillis, endMillis)
+        val usageEvents = runCatching { usm.queryEvents(startMillis, endMillis) }.getOrNull()
+            ?: return null
         val event = UsageEvents.Event()
 
-        while (usageEvents.hasNextEvent()) {
+        while (usageEvents.hasNextEvent() && rawEvents.size < MAX_RAW_EVENTS) {
             usageEvents.getNextEvent(event)
             val mappedType = mapEventType(event.eventType) ?: continue
             val pkg = event.packageName ?: continue
@@ -45,6 +46,10 @@ class UsageStatsCollector @Inject constructor(
         }
 
         return UsageSessionPairer.pair(rawEvents, ZoneId.systemDefault())
+    }
+
+    private companion object {
+        const val MAX_RAW_EVENTS = 50_000
     }
 
     private fun mapEventType(eventType: Int): RawUsageEventType? {

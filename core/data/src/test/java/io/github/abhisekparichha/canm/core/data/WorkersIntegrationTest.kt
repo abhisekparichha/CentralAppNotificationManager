@@ -163,4 +163,50 @@ class WorkersIntegrationTest {
         assertEquals(ListenableWorker.Result.success(), worker.doWork())
         assertEquals(0, db.privacyLogDao().observeRecent().first().size)
     }
+
+    @Test
+    fun `DigestSummaryWorker does not advance cursor when held items exist without POST_NOTIFICATIONS`() = runTest {
+        androidx.work.testing.WorkManagerTestInitHelper.initializeTestWorkManager(context)
+        settings.clearAll()
+        settings.setDigestEnabled(true)
+        settings.setLastDigestAtMillis(1_000L)
+        val app = ApplicationProvider.getApplicationContext<android.app.Application>()
+        org.robolectric.Shadows.shadowOf(app).denyPermissions(android.Manifest.permission.POST_NOTIFICATIONS)
+
+        db.heldNotificationDao().insert(
+            HeldNotificationEntity(
+                notificationKey = "d-denied",
+                packageName = "com.myntra.android",
+                title = null,
+                text = null,
+                postedAtMillis = 5_000L,
+                released = false
+            )
+        )
+
+        val worker = TestListenableWorkerBuilder<DigestSummaryWorker>(context)
+            .setWorkerFactory(object : WorkerFactory() {
+                override fun createWorker(appContext: Context, workerClassName: String, workerParameters: WorkerParameters): ListenableWorker =
+                    DigestSummaryWorker(appContext, workerParameters, db, settings)
+            })
+            .build()
+
+        assertEquals(ListenableWorker.Result.success(), worker.doWork())
+        assertEquals(1_000L, settings.getLastDigestAtMillis())
+    }
+
+    @Test
+    fun `MIGRATION_1_2 creates notificationKey index idempotently`() {
+        val sqlDb = db.openHelper.writableDatabase
+        sqlDb.execSQL("DROP INDEX IF EXISTS `index_notification_events_notificationKey`")
+        CanmDatabase.MIGRATION_1_2.migrate(sqlDb)
+        sqlDb.query("PRAGMA index_list(`notification_events`)").use { cursor ->
+            val names = mutableListOf<String>()
+            val nameIdx = cursor.getColumnIndex("name")
+            while (cursor.moveToNext()) {
+                names += cursor.getString(nameIdx)
+            }
+            assertTrue("Expected notificationKey index in $names", "index_notification_events_notificationKey" in names)
+        }
+    }
 }

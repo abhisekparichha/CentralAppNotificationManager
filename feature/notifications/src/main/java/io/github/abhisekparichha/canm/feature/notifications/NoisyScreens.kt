@@ -132,9 +132,25 @@ class NoisyViewModel @Inject constructor(
     }
 
     fun launchSourceApp(context: Context, packageName: String) {
+        markHeldItemsRead(packageName)
         runCatching {
             val intent = context.packageManager.getLaunchIntentForPackage(packageName)
             if (intent != null) context.startActivity(intent)
+        }
+    }
+
+    fun markHeldItemsRead(packageName: String) {
+        val idsToPurge = uiState.value.heldGroups
+            .firstOrNull { it.packageName == packageName }
+            ?.items
+            ?.filter { it.title != null || it.text != null }
+            ?.map { it.id }
+            .orEmpty()
+        if (idsToPurge.isEmpty()) return
+        viewModelScope.launch(Dispatchers.IO) {
+            idsToPurge.forEach { id ->
+                database.heldNotificationDao().purgeTextAndMarkReleased(id)
+            }
         }
     }
 
@@ -319,6 +335,13 @@ fun HeldInboxScreen(
     val context = LocalContext.current
     val timeFormatter = remember { DateTimeFormatter.ofPattern("HH:mm") }
     var expandedPkg by remember { mutableStateOf<String?>(null) }
+    val readPackages = remember { mutableSetOf<String>() }
+
+    androidx.compose.runtime.DisposableEffect(Unit) {
+        onDispose {
+            readPackages.forEach { pkg -> viewModel.markHeldItemsRead(pkg) }
+        }
+    }
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),
@@ -384,7 +407,21 @@ fun HeldInboxScreen(
                     count = state.heldGroups.size,
                     modifier = Modifier
                         .animateContentSize()
-                        .clickable { expandedPkg = if (isExpanded) null else group.packageName }
+                        .clickable {
+                            val previous = expandedPkg
+                            if (isExpanded) {
+                                expandedPkg = null
+                                viewModel.markHeldItemsRead(group.packageName)
+                                readPackages.remove(group.packageName)
+                            } else {
+                                if (previous != null) {
+                                    viewModel.markHeldItemsRead(previous)
+                                    readPackages.remove(previous)
+                                }
+                                expandedPkg = group.packageName
+                                readPackages.add(group.packageName)
+                            }
+                        }
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -392,7 +429,9 @@ fun HeldInboxScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text(group.label, style = MaterialTheme.typography.titleMedium)
+                            val safeLabel = io.github.abhisekparichha.canm.core.model.NotificationTextSanitizer
+                                .sanitizeLabel(group.label, group.packageName)
+                            Text(safeLabel, style = MaterialTheme.typography.titleMedium, maxLines = 1)
                             Text(
                                 text = "${group.items.size} held · latest $latestTime · tap for details",
                                 style = MaterialTheme.typography.labelMedium,
@@ -410,8 +449,12 @@ fun HeldInboxScreen(
                             val t = Instant.ofEpochMilli(held.postedAtMillis)
                                 .atZone(ZoneId.systemDefault())
                                 .format(timeFormatter)
-                            val body = if (held.title != null || held.text != null) {
-                                listOfNotNull(held.title, held.text).joinToString(" — ")
+                            val safeTitle = io.github.abhisekparichha.canm.core.model.NotificationTextSanitizer
+                                .sanitizeSingleLine(held.title)
+                            val safeText = io.github.abhisekparichha.canm.core.model.NotificationTextSanitizer
+                                .sanitizeText(held.text)
+                            val body = if (safeTitle != null || safeText != null) {
+                                listOfNotNull(safeTitle, safeText).joinToString(" — ")
                             } else {
                                 "App name & time only — text not saved"
                             }
@@ -419,6 +462,7 @@ fun HeldInboxScreen(
                                 text = "$t · $body",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 6,
                                 modifier = Modifier.padding(vertical = 4.dp)
                             )
                         }

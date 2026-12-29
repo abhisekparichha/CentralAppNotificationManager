@@ -15,13 +15,18 @@ import io.github.abhisekparichha.canm.core.model.GlobalState
 import io.github.abhisekparichha.canm.core.model.MasterMode
 import io.github.abhisekparichha.canm.core.model.RuleMode
 import io.github.abhisekparichha.canm.core.model.ThemePreference
+import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
+import androidx.datastore.preferences.core.emptyPreferences
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import javax.inject.Singleton
 
-private val Context.canmDataStore: DataStore<Preferences> by preferencesDataStore(name = "canm_settings")
+private val Context.canmDataStore: DataStore<Preferences> by preferencesDataStore(
+    name = "canm_settings",
+    corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() }
+)
 
 @Singleton
 class SettingsRepository @Inject constructor(
