@@ -142,6 +142,15 @@ class CanmNotificationListener : NotificationListenerService() {
                 channelId = channelId,
                 category = effectiveCategory
             )
+            val activeQuietSchedule = if (now >= globalState.quietSnoozedUntilMillis) {
+                database.quietScheduleDao().getEnabled()
+                    .map { it.toDomain() }
+                    .firstOrNull {
+                        io.github.abhisekparichha.canm.core.model.QuietScheduleHelper.isActiveAt(it, now)
+                    }
+            } else {
+                null
+            }
             val decision = RuleResolver.resolve(
                 notification = IncomingNotificationContext(
                     packageName = pkg,
@@ -154,7 +163,8 @@ class CanmNotificationListener : NotificationListenerService() {
                 globalState = globalState,
                 app = app,
                 category = cat,
-                isNoisyMember = isNoisy
+                isNoisyMember = isNoisy,
+                activeQuietSchedule = activeQuietSchedule
             )
 
             // Record metadata event for noise intelligence (no title/text stored here).

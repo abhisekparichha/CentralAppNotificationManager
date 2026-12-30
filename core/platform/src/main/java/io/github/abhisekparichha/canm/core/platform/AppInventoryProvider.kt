@@ -76,11 +76,23 @@ class AppInventoryProvider @Inject constructor(
         }.sortedBy { it.label.lowercase() }
     }
 
+    @Volatile
+    private var lastSyncAtMillis: Long = 0L
+
     /**
      * Seeds default categories (if missing) and scans installed apps into Room while preserving
      * existing user rules, category moves, limits, and noisy/protection overrides.
      */
-    suspend fun syncIntoDatabase(database: io.github.abhisekparichha.canm.core.data.db.CanmDatabase): Int {
+    suspend fun syncIntoDatabase(
+        database: io.github.abhisekparichha.canm.core.data.db.CanmDatabase,
+        minIntervalMillis: Long = 0L
+    ): Int {
+        val now = System.currentTimeMillis()
+        if (minIntervalMillis > 0L && now - lastSyncAtMillis < minIntervalMillis) {
+            return 0
+        }
+        lastSyncAtMillis = now
+
         if (database.categoryDao().count() == 0) {
             database.categoryDao().upsertAll(
                 io.github.abhisekparichha.canm.core.model.DefaultCategories.all.map(

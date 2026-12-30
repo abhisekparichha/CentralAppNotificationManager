@@ -90,6 +90,7 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         mainViewModelRef?.refreshPermissions()
+        mainViewModelRef?.refreshInstalledApps()
     }
 
     companion object {
@@ -183,7 +184,24 @@ private fun CanmRootApp(
                         viewModel.setMasterMode(if (blocked) MasterMode.BLOCK_ALL else MasterMode.ALLOW)
                     },
                     onFocusPauseFor = viewModel::setFocusPauseFor,
-                    onOpenNoisy = { navController.navigate("noisy") },
+                    onSaveFocusSchedule = viewModel::saveDailyFocusSchedule,
+                    onToggleAllowChatsDuringFocusPause = viewModel::setAllowChatsDuringFocusPause,
+                    onToggleCalmSetup = viewModel::setCalmSetupEnabled,
+                    onSetCategoryRule = viewModel::setCategoryRule,
+                    onOpenApps = {
+                        navController.navigate(TopTab.APPS.route) {
+                            popUpTo(TopTab.HOME.route) { saveState = true }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    },
+                    onOpenNoisy = {
+                        navController.navigate(TopTab.INSIGHTS.route) {
+                            popUpTo(TopTab.HOME.route) { saveState = true }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    },
                     onOpenHeld = { navController.navigate("held") },
                     onOpenWhatCanSee = { navController.navigate("what_can_see") },
                     onOpenPrivacyLog = { navController.navigate("privacy_log") },
@@ -195,7 +213,8 @@ private fun CanmRootApp(
             }
             composable(TopTab.INSIGHTS.route) {
                 InsightsScreen(
-                    onOpenWhatCanSee = { navController.navigate("what_can_see") }
+                    onOpenWhatCanSee = { navController.navigate("what_can_see") },
+                    onOpenNoisy = { navController.navigate("noisy") }
                 )
             }
             composable(TopTab.SETTINGS.route) {

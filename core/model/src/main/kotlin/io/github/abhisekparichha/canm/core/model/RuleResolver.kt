@@ -70,10 +70,25 @@ object RuleResolver {
         // 3. Always-allow list protection (banking OTPs, starred contacts, SMS/messengers,
         // protected categories like People & calls / Money & security, and user always-allow apps).
         // Explicit per-app BLOCK overrides category-level protection (unless the app itself is role/user PROTECTED).
+        // When Focus Pause is active and the user explicitly turns OFF "Direct chats during Focus pause",
+        // hold trusted "msg" alerts even from protected messaging apps (calls, alarms & OTPs stay allowed).
+        val focusPauseActive = globalState.masterMode == MasterMode.BLOCK_ALL ||
+            (activeQuietSchedule != null && activeQuietSchedule.enabled)
+        val isTrustedMsg = notification.isTrustedCategorySource &&
+            notification.notificationCategory == "msg"
+        val holdChatForFocusPause = focusPauseActive &&
+            !globalState.allowChatsDuringFocusPause &&
+            isTrustedMsg &&
+            !notification.isBankingOtpOrAlert &&
+            !notification.isStarredContact &&
+            notification.packageName !in globalState.alwaysAllowPackages
+        if (holdChatForFocusPause) {
+            return RuleDecision(RuleMode.BLOCK, "Focus pause exception: direct chats held")
+        }
+
         val isProtectedEntity = app?.protection == ProtectionMode.PROTECTED ||
             (category?.isProtected == true && !explicitAppBlock && app?.protection != ProtectionMode.UNPROTECTED)
-        val isMessageAlert = notification.isTrustedCategorySource &&
-            notification.notificationCategory == "msg" &&
+        val isMessageAlert = isTrustedMsg &&
             app?.protection != ProtectionMode.UNPROTECTED &&
             !explicitAppBlock
         val isAlwaysAllowed = notification.packageName in globalState.alwaysAllowPackages ||

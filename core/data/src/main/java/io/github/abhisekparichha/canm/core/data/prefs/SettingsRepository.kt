@@ -45,6 +45,8 @@ class SettingsRepository @Inject constructor(
         val WEEKLY_INSIGHT = booleanPreferencesKey("weekly_insight_enabled")
         val THEME_PREF = stringPreferencesKey("theme_preference")
         val ONBOARDING_DISMISSED = booleanPreferencesKey("onboarding_dismissed")
+        val QUIET_SNOOZED_UNTIL_MILLIS = longPreferencesKey("quiet_snoozed_until_millis")
+        val ALLOW_CHATS_DURING_FOCUS_PAUSE = booleanPreferencesKey("allow_chats_during_focus_pause")
     }
 
     val globalState: Flow<GlobalState> = context.canmDataStore.data.map { prefs ->
@@ -69,6 +71,8 @@ class SettingsRepository @Inject constructor(
             themePreference = prefs[Keys.THEME_PREF]?.let { runCatching { ThemePreference.valueOf(it) }.getOrNull() }
                 ?: ThemePreference.SYSTEM,
             onboardingDismissed = prefs[Keys.ONBOARDING_DISMISSED] ?: false,
+            quietSnoozedUntilMillis = prefs[Keys.QUIET_SNOOZED_UNTIL_MILLIS] ?: 0L,
+            allowChatsDuringFocusPause = prefs[Keys.ALLOW_CHATS_DURING_FOCUS_PAUSE] ?: true,
             selfPackageName = context.packageName
         )
     }
@@ -122,6 +126,14 @@ class SettingsRepository @Inject constructor(
 
     suspend fun setOnboardingDismissed(dismissed: Boolean) {
         context.canmDataStore.edit { it[Keys.ONBOARDING_DISMISSED] = dismissed }
+    }
+
+    suspend fun setQuietSnoozedUntilMillis(timestampMillis: Long) {
+        context.canmDataStore.edit { it[Keys.QUIET_SNOOZED_UNTIL_MILLIS] = timestampMillis.coerceAtLeast(0L) }
+    }
+
+    suspend fun setAllowChatsDuringFocusPause(enabled: Boolean) {
+        context.canmDataStore.edit { it[Keys.ALLOW_CHATS_DURING_FOCUS_PAUSE] = enabled }
     }
 
     suspend fun clearAll() {

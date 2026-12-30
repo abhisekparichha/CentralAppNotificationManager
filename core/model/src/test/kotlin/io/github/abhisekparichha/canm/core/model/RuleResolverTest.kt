@@ -244,4 +244,70 @@ class RuleResolverTest {
         assertEquals(NotificationTextSanitizer.MAX_TEXT_LENGTH, held.text!!.length)
         assertEquals(NotificationTextSanitizer.MAX_KEY_LENGTH, held.notificationKey.length)
     }
+
+    @Test
+    fun `allowChatsDuringFocusPause toggles trusted msg alerts during BLOCK_ALL`() {
+        val chatApp = AppEntry(
+            packageName = "com.example.chat",
+            label = "Chat",
+            categoryId = DefaultCategories.SOCIAL_MEDIA,
+            source = CategorySource.CURATED,
+            protection = ProtectionMode.AUTO
+        )
+        val msgContext = IncomingNotificationContext(
+            packageName = chatApp.packageName,
+            notificationCategory = "msg",
+            isTrustedCategorySource = true
+        )
+        assertEquals(
+            RuleMode.ALLOW,
+            RuleResolver.resolve(
+                notification = msgContext,
+                globalState = GlobalState(masterMode = MasterMode.BLOCK_ALL, allowChatsDuringFocusPause = true),
+                app = chatApp,
+                category = null,
+                isNoisyMember = false
+            ).action
+        )
+        assertEquals(
+            RuleMode.BLOCK,
+            RuleResolver.resolve(
+                notification = msgContext,
+                globalState = GlobalState(masterMode = MasterMode.BLOCK_ALL, allowChatsDuringFocusPause = false),
+                app = chatApp,
+                category = null,
+                isNoisyMember = false
+            ).action
+        )
+
+        // Security audit fix #1: PROTECTED PEOPLE_CALLS messenger respects allowChatsDuringFocusPause=false,
+        // while calls remain always allowed.
+        val whatsapp = AppEntry(
+            packageName = "com.whatsapp",
+            label = "WhatsApp",
+            categoryId = DefaultCategories.PEOPLE_CALLS,
+            source = CategorySource.CURATED,
+            protection = ProtectionMode.PROTECTED
+        )
+        assertEquals(
+            RuleMode.BLOCK,
+            RuleResolver.resolve(
+                notification = IncomingNotificationContext(whatsapp.packageName, notificationCategory = "msg", isTrustedCategorySource = true),
+                globalState = GlobalState(masterMode = MasterMode.BLOCK_ALL, allowChatsDuringFocusPause = false),
+                app = whatsapp,
+                category = people,
+                isNoisyMember = false
+            ).action
+        )
+        assertEquals(
+            RuleMode.ALLOW,
+            RuleResolver.resolve(
+                notification = IncomingNotificationContext(whatsapp.packageName, notificationCategory = "call", isTrustedCategorySource = true),
+                globalState = GlobalState(masterMode = MasterMode.BLOCK_ALL, allowChatsDuringFocusPause = false),
+                app = whatsapp,
+                category = people,
+                isNoisyMember = false
+            ).action
+        )
+    }
 }

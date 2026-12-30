@@ -134,6 +134,8 @@ data class GlobalState(
     val weeklyInsightEnabled: Boolean = false,
     val themePreference: ThemePreference = ThemePreference.SYSTEM,
     val onboardingDismissed: Boolean = false,
+    val quietSnoozedUntilMillis: Long = 0L,
+    val allowChatsDuringFocusPause: Boolean = true,
     val selfPackageName: String = "io.github.abhisekparichha.canm"
 )
 

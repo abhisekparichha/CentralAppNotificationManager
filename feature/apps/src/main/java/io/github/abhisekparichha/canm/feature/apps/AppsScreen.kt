@@ -62,7 +62,8 @@ import javax.inject.Inject
 data class AppsUiState(
     val categories: List<AppCategory> = emptyList(),
     val apps: List<AppEntry> = emptyList(),
-    val countsByCategory: Map<String, Int> = emptyMap()
+    val countsByCategory: Map<String, Int> = emptyMap(),
+    val topAppsByCategory: Map<String, List<String>> = emptyMap()
 )
 
 @HiltViewModel
@@ -73,13 +74,41 @@ class AppsViewModel @Inject constructor(
 ) : ViewModel() {
 
     private val appDao: AppDao = database.appDao()
+    private val weekAgoMillis: Long = System.currentTimeMillis() - 7L * 24L * 60L * 60L * 1000L
+    private val weekAgoEpochDay: Long = java.time.Instant.now()
+        .atZone(java.time.ZoneId.systemDefault())
+        .toLocalDate()
+        .minusDays(7)
+        .toEpochDay()
 
     val uiState: StateFlow<AppsUiState> = combine(
         database.categoryDao().observeAll(),
-        appDao.observeAll()
-    ) { cats, apps ->
+        appDao.observeAll(),
+        database.usageSessionDao().observeSince(weekAgoMillis),
+        database.dailyStatDao().observeSince(weekAgoEpochDay)
+    ) { cats, apps, sessions, dailyStats ->
         val domainApps = apps.map { it.toDomain() }
         val counts = domainApps.groupingBy { it.categoryId }.eachCount()
+
+        val usageByPkg = HashMap<String, Long>()
+        for (s in sessions) {
+            usageByPkg[s.packageName] = (usageByPkg[s.packageName] ?: 0L) +
+                (s.endMillis - s.startMillis).coerceAtLeast(0L)
+        }
+        val alertsByPkg = HashMap<String, Int>()
+        for (stat in dailyStats) {
+            alertsByPkg[stat.packageName] = (alertsByPkg[stat.packageName] ?: 0) + stat.postedCount
+        }
+        val topByCat = domainApps
+            .groupBy { it.categoryId }
+            .mapValues { (_, catApps) ->
+                catApps.sortedWith(
+                    compareByDescending<AppEntry> { usageByPkg[it.packageName] ?: 0L }
+                        .thenByDescending { alertsByPkg[it.packageName] ?: 0 }
+                        .thenBy { it.label.lowercase() }
+                ).take(3).map { it.label }
+            }
+
         val domainCats = cats.map { it.toDomain() }
             .ifEmpty { DefaultCategories.all }
             .filterNot { it.isSmart }
@@ -87,17 +116,18 @@ class AppsViewModel @Inject constructor(
         AppsUiState(
             categories = domainCats,
             apps = domainApps,
-            countsByCategory = counts
+            countsByCategory = counts,
+            topAppsByCategory = topByCat
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), AppsUiState())
 
     init {
-        refreshInventory()
+        refreshInventory(minIntervalMillis = 0L)
     }
 
-    fun refreshInventory() {
+    fun refreshInventory(minIntervalMillis: Long = 10_000L) {
         viewModelScope.launch(Dispatchers.IO) {
-            inventoryProvider.syncIntoDatabase(database)
+            inventoryProvider.syncIntoDatabase(database, minIntervalMillis = minIntervalMillis)
         }
     }
 
@@ -138,6 +168,16 @@ fun AppsScreen(
     viewModel: AppsViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    androidx.compose.runtime.DisposableEffect(lifecycleOwner) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
+                viewModel.refreshInventory(minIntervalMillis = 10_000L)
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
     var query by remember { mutableStateOf("") }
     var selectedCategoryId by remember { mutableStateOf<String?>(null) }
     var showEmptyCategories by remember { mutableStateOf(false) }
@@ -314,6 +354,7 @@ fun AppsScreen(
                     count = displayedCategories.size,
                     category = category,
                     appCount = state.countsByCategory[category.id] ?: 0,
+                    topAppNames = state.topAppsByCategory[category.id].orEmpty(),
                     onOpen = { selectedCategoryId = category.id },
                     onModeSelected = { mode -> viewModel.setCategoryRule(category.id, mode) }
                 )
@@ -349,6 +390,7 @@ fun AppsScreen(
                             count = emptyCategories.size,
                             category = category,
                             appCount = 0,
+                            topAppNames = emptyList(),
                             onOpen = { selectedCategoryId = category.id },
                             onModeSelected = { mode -> viewModel.setCategoryRule(category.id, mode) }
                         )
@@ -375,6 +417,7 @@ private fun CategoryRuleCard(
     count: Int,
     category: AppCategory,
     appCount: Int,
+    topAppNames: List<String>,
     onOpen: () -> Unit,
     onModeSelected: (RuleMode) -> Unit
 ) {
@@ -405,6 +448,14 @@ private fun CategoryRuleCard(
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+                if (topAppNames.isNotEmpty()) {
+                    Text(
+                        text = "Top: ${topAppNames.joinToString(", ")}",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.85f),
+                        maxLines = 1
+                    )
+                }
             }
             Icon(
                 Icons.AutoMirrored.Outlined.KeyboardArrowRight,

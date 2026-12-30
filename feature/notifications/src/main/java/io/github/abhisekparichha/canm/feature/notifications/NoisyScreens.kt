@@ -44,6 +44,7 @@ import io.github.abhisekparichha.canm.core.designsystem.FlatSectionCard
 import io.github.abhisekparichha.canm.core.designsystem.GroupedListItem
 import io.github.abhisekparichha.canm.core.designsystem.MetricStat
 import io.github.abhisekparichha.canm.core.designsystem.PlainDivider
+import io.github.abhisekparichha.canm.core.designsystem.RuleModeControl
 import io.github.abhisekparichha.canm.core.designsystem.SectionLabel
 import io.github.abhisekparichha.canm.core.model.AppNoiseStats
 import io.github.abhisekparichha.canm.core.model.HeldNotification
@@ -72,6 +73,7 @@ data class NoisyUiState(
     val noisyApps: List<Pair<String, AppNoiseStats>> = emptyList(),
     val protectedApps: List<Pair<String, AppNoiseStats>> = emptyList(),
     val heldGroups: List<HeldAppGroup> = emptyList(),
+    val appModes: Map<String, RuleMode> = emptyMap(),
     val totalHeld: Int = 0,
     val storeHeldText: Boolean = false,
     val noisyMode: RuleMode = RuleMode.INHERIT
@@ -91,6 +93,7 @@ class NoisyViewModel @Inject constructor(
         settingsRepository.globalState
     ) { apps, noisy, protectedList, held, global ->
         val labels = apps.associate { it.packageName to it.label }
+        val modes = apps.associate { it.packageName to it.toDomain().notifMode }
         val domainHeld = held.map { it.toDomain() }
         val grouped = domainHeld
             .groupBy { it.packageName }
@@ -107,6 +110,7 @@ class NoisyViewModel @Inject constructor(
             noisyApps = noisy.map { (labels[it.packageName] ?: it.packageName) to it.toDomain() },
             protectedApps = protectedList.map { (labels[it.packageName] ?: it.packageName) to it.toDomain() },
             heldGroups = grouped,
+            appModes = modes,
             totalHeld = domainHeld.size,
             storeHeldText = global.storeHeldText,
             noisyMode = global.noisyMode
@@ -122,6 +126,12 @@ class NoisyViewModel @Inject constructor(
     fun applyNoisyAction(mode: RuleMode) {
         viewModelScope.launch(Dispatchers.IO) {
             settingsRepository.setNoisyMode(mode)
+        }
+    }
+
+    fun setAppRule(packageName: String, mode: RuleMode) {
+        viewModelScope.launch(Dispatchers.IO) {
+            database.appDao().updateMode(packageName, mode.name)
         }
     }
 
@@ -171,6 +181,7 @@ fun NoisyAppsScreen(
     viewModel: NoisyViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    var lastRuleUpdate by remember { mutableStateOf<String?>(null) }
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),
@@ -183,7 +194,7 @@ fun NoisyAppsScreen(
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Back")
                     }
-                    Text("Noisy apps", style = MaterialTheme.typography.headlineSmall)
+                    Text("Loudest apps", style = MaterialTheme.typography.headlineSmall)
                 }
                 Text(
                     text = "Apps that send frequent alerts you rarely open. Messaging, calling, and banking apps are always excluded.",
@@ -191,6 +202,14 @@ fun NoisyAppsScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 4.dp)
                 )
+                lastRuleUpdate?.let { msg ->
+                    Text(
+                        text = msg,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)
+                    )
+                }
             }
         }
 
@@ -214,7 +233,7 @@ fun NoisyAppsScreen(
                 Column(modifier = Modifier.padding(bottom = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     val activeLabel = when (state.noisyMode) {
                         RuleMode.BLOCK -> "Current group rule: Muted"
-                        RuleMode.DIGEST -> "Current group rule: Held for digest"
+                        RuleMode.DIGEST -> "Current group rule: Digest"
                         else -> "Current group rule: Allowed until you choose"
                     }
                     Text(
@@ -256,6 +275,7 @@ fun NoisyAppsScreen(
             }
             itemsIndexed(state.noisyApps, key = { _, pair -> pair.second.packageName }) { index, (label, stats) ->
                 val promoPct = (stats.promoShare * 100).toInt()
+                val currentMode = state.appModes[stats.packageName] ?: RuleMode.INHERIT
                 GroupedListItem(index = index, count = state.noisyApps.size) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -280,7 +300,22 @@ fun NoisyAppsScreen(
                         fraction = stats.promoShare.toFloat(),
                         barColor = MaterialTheme.colorScheme.primary
                     )
-                    Spacer(modifier = Modifier.height(4.dp))
+                    Spacer(modifier = Modifier.height(8.dp))
+                    RuleModeControl(
+                        label = label,
+                        mode = currentMode,
+                        inheritedMode = state.noisyMode,
+                        onModeSelected = { mode ->
+                            viewModel.setAppRule(stats.packageName, mode)
+                            val modeLabel = when (mode) {
+                                RuleMode.BLOCK -> "Mute"
+                                RuleMode.DIGEST -> "Digest"
+                                else -> "Allow"
+                            }
+                            lastRuleUpdate = "$label set to $modeLabel"
+                        }
+                    )
+                    Spacer(modifier = Modifier.height(2.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -335,6 +370,7 @@ fun HeldInboxScreen(
     val context = LocalContext.current
     val timeFormatter = remember { DateTimeFormatter.ofPattern("HH:mm") }
     var expandedPkg by remember { mutableStateOf<String?>(null) }
+    var lastRuleUpdate by remember { mutableStateOf<String?>(null) }
     val readPackages = remember { mutableSetOf<String>() }
 
     androidx.compose.runtime.DisposableEffect(Unit) {
@@ -354,26 +390,34 @@ fun HeldInboxScreen(
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Back")
                     }
-                    Text("Held notifications", style = MaterialTheme.typography.headlineSmall)
+                    Text("Silenced", style = MaterialTheme.typography.headlineSmall)
+                }
+                lastRuleUpdate?.let { msg ->
+                    Text(
+                        text = msg,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(horizontal = 4.dp)
+                    )
                 }
                 FlatSectionCard {
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-                        MetricStat("${state.totalHeld}", "Held (7 days)")
+                        MetricStat("${state.totalHeld}", "Silenced (7 days)")
                         MetricStat("${state.heldGroups.size}", "Apps")
                     }
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
                         text = if (state.storeHeldText) {
-                            "Nothing was lost. Message text saving is on — held text clears once read or after 7 days."
+                            "On: Read silenced messages here. Auto-deletes once read or in 7 days."
                         } else {
-                            "Nothing was lost. To protect privacy, only app name and time are saved here by default. Turn on text saving to preview alert messages."
+                            "Off: Max privacy — saves app & time only, never message text."
                         },
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     OutlinedButton(onClick = { viewModel.setStoreHeldText(!state.storeHeldText) }) {
-                        Text(if (state.storeHeldText) "Stop saving text" else "Save held message text")
+                        Text(if (state.storeHeldText) "Stop saving text" else "Preview silenced messages")
                     }
                 }
             }
@@ -383,12 +427,12 @@ fun HeldInboxScreen(
             item {
                 FlatSectionCard {
                     Text(
-                        text = "No alerts held right now.",
+                        text = "No alerts silenced right now.",
                         style = MaterialTheme.typography.titleMedium
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "Alerts filtered by Digest or Mute appear here grouped by app. Calls, alarms, SMS/OTPs, and messengers always bypass this inbox.",
+                        text = "Alerts filtered by Digest or Mute appear here grouped by app. Calls, alarms, and OTPs always bypass this inbox.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -401,6 +445,9 @@ fun HeldInboxScreen(
                 val latestTime = Instant.ofEpochMilli(group.latestMillis)
                     .atZone(ZoneId.systemDefault())
                     .format(timeFormatter)
+                val safeLabel = io.github.abhisekparichha.canm.core.model.NotificationTextSanitizer
+                    .sanitizeLabel(group.label, group.packageName)
+                val currentMode = state.appModes[group.packageName] ?: RuleMode.INHERIT
 
                 GroupedListItem(
                     index = index,
@@ -429,11 +476,9 @@ fun HeldInboxScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            val safeLabel = io.github.abhisekparichha.canm.core.model.NotificationTextSanitizer
-                                .sanitizeLabel(group.label, group.packageName)
                             Text(safeLabel, style = MaterialTheme.typography.titleMedium, maxLines = 1)
                             Text(
-                                text = "${group.items.size} held · latest $latestTime · tap for details",
+                                text = "${group.items.size} silenced · latest $latestTime · tap for details",
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -442,6 +487,20 @@ fun HeldInboxScreen(
                             Text("Open app")
                         }
                     }
+                    Spacer(modifier = Modifier.height(6.dp))
+                    RuleModeControl(
+                        label = safeLabel,
+                        mode = currentMode,
+                        onModeSelected = { mode ->
+                            viewModel.setAppRule(group.packageName, mode)
+                            val modeLabel = when (mode) {
+                                RuleMode.BLOCK -> "Mute"
+                                RuleMode.DIGEST -> "Digest"
+                                else -> "Allow"
+                            }
+                            lastRuleUpdate = "$safeLabel set to $modeLabel"
+                        }
+                    )
                     if (isExpanded) {
                         Spacer(modifier = Modifier.height(6.dp))
                         PlainDivider()

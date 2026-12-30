@@ -50,16 +50,19 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import io.github.abhisekparichha.canm.core.designsystem.CategoryDot
 import io.github.abhisekparichha.canm.core.designsystem.FlatSectionCard
 import io.github.abhisekparichha.canm.core.designsystem.GroupedListItem
 import io.github.abhisekparichha.canm.core.designsystem.KeyValueRow
 import io.github.abhisekparichha.canm.core.designsystem.MetricStat
 import io.github.abhisekparichha.canm.core.designsystem.PlainDivider
 import io.github.abhisekparichha.canm.core.designsystem.ProofChip
+import io.github.abhisekparichha.canm.core.designsystem.RuleModeControl
 import io.github.abhisekparichha.canm.core.designsystem.SectionLabel
 import io.github.abhisekparichha.canm.core.model.MasterMode
 import io.github.abhisekparichha.canm.core.model.PermissionKind
 import io.github.abhisekparichha.canm.core.model.PrivacyLogFormatter
+import io.github.abhisekparichha.canm.core.model.RuleMode
 import io.github.abhisekparichha.canm.core.model.ThemePreference
 
 /**
@@ -74,6 +77,11 @@ fun HomeScreen(
     state: HomeUiState,
     onToggleMasterBlockAll: (Boolean) -> Unit,
     onFocusPauseFor: (Long) -> Unit = {},
+    onSaveFocusSchedule: (startMinutes: Int, endMinutes: Int, enabled: Boolean) -> Unit = { _, _, _ -> },
+    onToggleAllowChatsDuringFocusPause: (Boolean) -> Unit = {},
+    onToggleCalmSetup: (Boolean) -> Unit = {},
+    onSetCategoryRule: (String, RuleMode) -> Unit = { _, _ -> },
+    onOpenApps: () -> Unit = {},
     onOpenNoisy: () -> Unit,
     onOpenHeld: () -> Unit,
     onOpenWhatCanSee: () -> Unit,
@@ -81,21 +89,62 @@ fun HomeScreen(
     onFixPermission: (PermissionKind) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val blockAll = state.globalState.masterMode == MasterMode.BLOCK_ALL
+    val blockAll = state.isFocusPauseEffective
+    val allowChats = state.globalState.allowChatsDuringFocusPause
+    val isDark = androidx.compose.ui.graphics.Color.Black != MaterialTheme.colorScheme.surface &&
+        MaterialTheme.colorScheme.surface.red < 0.5f ||
+        MaterialTheme.colorScheme.surface == androidx.compose.ui.graphics.Color.Black
+    val sunsetBg = if (isDark) {
+        androidx.compose.ui.graphics.Color(0xFF4A2A1A)
+    } else {
+        androidx.compose.ui.graphics.Color(0xFFF6D8C3)
+    }
+    val sunsetAccent = if (isDark) {
+        androidx.compose.ui.graphics.Color(0xFFF2B086)
+    } else {
+        androidx.compose.ui.graphics.Color(0xFFC85A17)
+    }
+    val sunsetTitle = if (isDark) {
+        androidx.compose.ui.graphics.Color(0xFFFCE8D5)
+    } else {
+        androidx.compose.ui.graphics.Color(0xFF4A1E04)
+    }
+    val sunsetSub = if (isDark) {
+        androidx.compose.ui.graphics.Color(0xFFE7C2A8)
+    } else {
+        androidx.compose.ui.graphics.Color(0xFF6B3210)
+    }
+
     val masterBg by animateColorAsState(
-        targetValue = if (blockAll) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
-        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+        targetValue = if (blockAll) sunsetBg else MaterialTheme.colorScheme.surfaceContainerLow,
+        animationSpec = androidx.compose.animation.core.tween(durationMillis = 800),
         label = "masterBg"
     )
-    val masterTitleColor = if (blockAll) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
-    val masterSubColor = if (blockAll) MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f) else MaterialTheme.colorScheme.onSurfaceVariant
+    val masterAccentColor by animateColorAsState(
+        targetValue = if (blockAll) sunsetAccent else MaterialTheme.colorScheme.primary,
+        animationSpec = androidx.compose.animation.core.tween(durationMillis = 800),
+        label = "masterAccent"
+    )
+    val masterTitleColor by animateColorAsState(
+        targetValue = if (blockAll) sunsetTitle else MaterialTheme.colorScheme.onSurface,
+        animationSpec = androidx.compose.animation.core.tween(durationMillis = 800),
+        label = "masterTitle"
+    )
+    val masterSubColor by animateColorAsState(
+        targetValue = if (blockAll) sunsetSub else MaterialTheme.colorScheme.onSurfaceVariant,
+        animationSpec = androidx.compose.animation.core.tween(durationMillis = 800),
+        label = "masterSub"
+    )
     val allowedToday = (state.notificationsToday - state.heldToday).coerceAtLeast(0)
+    var showScheduleDialog by remember { mutableStateOf(false) }
+    var showExceptionsDialog by remember { mutableStateOf(false) }
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        // REQ-1: Mindspace identity & tappable Control Summary above the fold
         item {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Row(
@@ -111,38 +160,43 @@ fun HomeScreen(
                         modifier = Modifier.size(22.dp)
                     )
                     Text(
-                        text = "Notification Manager",
+                        text = "Your Mindspace Shield",
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.primary
                     )
                 }
                 Text("Your quiet shield", style = MaterialTheme.typography.headlineSmall)
                 Text(
-                    text = "Promos & noise filtered. Calls, OTPs & chats stay live.",
+                    text = "One calm control center for every app’s alerts.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(modifier = Modifier.height(2.dp))
-                // Unclipped single-row proof strip directly opening Proof, not promises
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                androidx.compose.material3.Surface(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable(onClick = onOpenApps),
+                    shape = RoundedCornerShape(14.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainerLow
                 ) {
-                    ProofChip(
-                        text = "No internet",
-                        iconRes = io.github.abhisekparichha.canm.core.designsystem.R.drawable.ic_zen_lotus_shield,
-                        onClick = onOpenWhatCanSee
-                    )
-                    ProofChip(
-                        text = if (state.globalState.storeHeldText) "Text 7d" else "Text not saved",
-                        iconRes = io.github.abhisekparichha.canm.core.designsystem.R.drawable.ic_zen_leaf_eye,
-                        onClick = onOpenWhatCanSee
-                    )
-                    ProofChip(
-                        text = "Encrypted",
-                        icon = Icons.Outlined.Lock,
-                        onClick = onOpenWhatCanSee
-                    )
+                    Row(
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(
+                            text = "Controlling ${state.totalControlledApps} apps · ${state.blockedAppsCount} muted · ${state.digestAppsCount} in digest",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.weight(1f)
+                        )
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
+                            contentDescription = "Manage controlled apps",
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
                 }
             }
         }
@@ -177,7 +231,7 @@ fun HomeScreen(
             }
         }
 
-        // Glanceable Hero Metrics (outcome-first with subtle Buddha watermark)
+        // REQ-2: Outcome-first Today card with explicit View silenced CTA & separate Noisy apps click target
         item {
             androidx.compose.material3.Surface(
                 modifier = Modifier
@@ -207,11 +261,19 @@ fun HomeScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text("Today", style = MaterialTheme.typography.titleMedium)
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
-                                contentDescription = "Open held notifications",
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(
+                                    text = "View silenced",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
+                                    contentDescription = "View silenced notifications",
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            }
                         }
                         Spacer(modifier = Modifier.height(12.dp))
                         Row(
@@ -220,7 +282,7 @@ fun HomeScreen(
                         ) {
                             MetricStat(
                                 value = "${state.heldToday}",
-                                label = "Silenced",
+                                label = "Muted",
                                 valueColor = if (state.heldToday > 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
                                 modifier = Modifier.weight(1f)
                             )
@@ -230,18 +292,20 @@ fun HomeScreen(
                                 modifier = Modifier.weight(1f)
                             )
                             MetricStat(
-                                value = if (state.noisyCount > 0) "${state.noisyCount}" else "Day 1/3",
-                                label = if (state.noisyCount > 0) "Noisy apps" else "Scanning",
-                                modifier = Modifier.weight(1f)
+                                value = "${state.noisyCount}",
+                                label = "Noisy apps",
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .clickable(onClick = onOpenNoisy)
                             )
                         }
                         if (state.heldToday > 0) {
                             Spacer(modifier = Modifier.height(10.dp))
                             PlainDivider()
                             Spacer(modifier = Modifier.height(8.dp))
-                            val noun = if (state.heldToday == 1) "interruption" else "interruptions"
+                            val noun = if (state.heldToday == 1) "distraction" else "distractions"
                             Text(
-                                text = "${state.heldToday} $noun kept out of your pocket today.",
+                                text = "${state.heldToday} $noun blocked today.",
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.primary
                             )
@@ -251,8 +315,16 @@ fun HomeScreen(
             }
         }
 
-        // Emphasized Focus pause control with real duration chips
+        // REQ-3: Unified Focus pause control (Ad-hoc + Daily schedule + Edit exceptions + sunset transition)
         item {
+            val sched = state.dailyFocusSchedule
+            val schedEnabled = sched?.enabled == true
+            val schedChipLabel = if (schedEnabled && sched != null) {
+                "Daily ${io.github.abhisekparichha.canm.core.model.QuietScheduleHelper.formatWindow(sched.startMinutesOfDay, sched.endMinutesOfDay)}"
+            } else {
+                "Set schedule"
+            }
+            val exceptionsSummary = if (allowChats) "Calls, OTPs & chats" else "Calls & OTPs"
             FlatSectionCard(containerColor = masterBg) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -268,21 +340,29 @@ fun HomeScreen(
                                 id = io.github.abhisekparichha.canm.core.designsystem.R.drawable.ic_zen_crescent_lotus
                             ),
                             contentDescription = null,
-                            tint = if (blockAll) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.primary,
+                            tint = masterAccentColor,
                             modifier = Modifier.size(26.dp)
                         )
                         Spacer(modifier = Modifier.width(12.dp))
                         Column {
+                            Text(
+                                text = "RIGHT NOW",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = masterAccentColor
+                            )
                             Text(
                                 text = if (blockAll) "Focus pause is ON" else "Focus pause",
                                 style = MaterialTheme.typography.titleMedium,
                                 color = masterTitleColor
                             )
                             Text(
-                                text = if (blockAll) {
-                                    "Your phone is quiet. Calls, OTPs & chats still ring."
-                                } else {
-                                    "Silence everything except calls, OTPs & chats."
+                                text = when {
+                                    state.isFocusScheduleActiveNow && state.globalState.masterMode != MasterMode.BLOCK_ALL ->
+                                        "On via daily schedule. Only $exceptionsSummary can reach you."
+                                    blockAll ->
+                                        "Your mindspace is protected. Only $exceptionsSummary can reach you."
+                                    else ->
+                                        "Silence everything except $exceptionsSummary."
                                 },
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = masterSubColor
@@ -295,7 +375,11 @@ fun HomeScreen(
                     )
                 }
                 Spacer(modifier = Modifier.height(10.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                // Row 1: Quick ad-hoc timers
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
                     ProofChip(text = "30m", onClick = { onFocusPauseFor(30L * 60_000L) })
                     ProofChip(text = "1h", onClick = { onFocusPauseFor(60L * 60_000L) })
                     ProofChip(
@@ -310,95 +394,244 @@ fun HomeScreen(
                         }
                     )
                 }
+                Spacer(modifier = Modifier.height(6.dp))
+                // Row 2: Daily schedule & visible boundary exceptions (zero horizontal clipping)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    ProofChip(
+                        text = schedChipLabel,
+                        onClick = { showScheduleDialog = true }
+                    )
+                    ProofChip(
+                        text = "Exceptions: $exceptionsSummary",
+                        onClick = { showExceptionsDialog = true }
+                    )
+                }
+                if (schedEnabled && state.globalState.quietSnoozedUntilMillis > System.currentTimeMillis()) {
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(
+                        text = "Today's schedule is paused. It will resume tomorrow.",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = masterSubColor
+                    )
+                }
             }
         }
 
-        // Grouped Review & audit actions with Zen monoline icons
+        // Key CTA 2: Application-wise Calm Setup ON toggle (EVERY DAY) grouped with Focus pause
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                SectionLabel("Review & audit")
-                Spacer(modifier = Modifier.height(2.dp))
-                GroupedListItem(
-                    index = 0,
-                    count = 2,
-                    modifier = Modifier.clickable(onClick = onOpenNoisy)
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Row(modifier = Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
-                            Icon(
-                                painter = androidx.compose.ui.res.painterResource(
-                                    id = io.github.abhisekparichha.canm.core.designsystem.R.drawable.ic_zen_ripple
-                                ),
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(22.dp)
-                            )
-                            Spacer(modifier = Modifier.width(12.dp))
-                            Column {
-                                Text(
-                                    text = if (state.noisyCount == 0) {
-                                        "Loudest apps · Scanning (Day 1 of 3)"
-                                    } else {
-                                        "Loudest apps (${state.noisyCount})"
-                                    },
-                                    style = MaterialTheme.typography.titleMedium
-                                )
-                                Text(
-                                    text = "Spots apps you ignore — mute in 1 tap.",
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                        }
-                        Icon(
-                            Icons.AutoMirrored.Outlined.KeyboardArrowRight,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+            val calmOn = state.calmSetupActive
+            val calmImpactCount = remember(state.homeCategories) {
+                state.homeCategories
+                    .filter {
+                        it.category.id in setOf(
+                            io.github.abhisekparichha.canm.core.model.DefaultCategories.EMAIL_WORK,
+                            io.github.abhisekparichha.canm.core.model.DefaultCategories.SOCIAL_MEDIA,
+                            io.github.abhisekparichha.canm.core.model.DefaultCategories.SHOPPING_ORDERS,
+                            io.github.abhisekparichha.canm.core.model.DefaultCategories.GAMES
                         )
                     }
-                }
-                GroupedListItem(
-                    index = 1,
-                    count = 2,
-                    modifier = Modifier.clickable(onClick = onOpenWhatCanSee)
+                    .sumOf { it.appCount }
+            }
+            FlatSectionCard(
+                containerColor = if (calmOn) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerLow
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Row(modifier = Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
-                            Icon(
-                                painter = androidx.compose.ui.res.painterResource(
-                                    id = io.github.abhisekparichha.canm.core.designsystem.R.drawable.ic_zen_lotus_shield
-                                ),
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(22.dp)
-                            )
-                            Spacer(modifier = Modifier.width(12.dp))
-                            Column {
-                                Text("Proof, not promises", style = MaterialTheme.typography.titleMedium)
-                                Text(
-                                    text = "Permissions, offline check & privacy log.",
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
+                    Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
+                        Text(
+                            text = "EVERY DAY",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = if (calmOn) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.primary
+                        )
+                        Text(
+                            text = if (calmOn) "Calm setup is ON" else "Calm setup",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = if (calmOn) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = if (calmOn && calmImpactCount > 0) {
+                                "Active on $calmImpactCount apps — Digest Email & Social · Mute Shopping & Games."
+                            } else {
+                                "Digest Email & Social · Mute Shopping & Games."
+                            },
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = if (calmOn) {
+                                MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.85f)
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
                             }
-                        }
-                        Icon(
-                            Icons.AutoMirrored.Outlined.KeyboardArrowRight,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
+                    Switch(
+                        checked = calmOn,
+                        onCheckedChange = onToggleCalmSetup
+                    )
                 }
             }
         }
+
+        // Key CTA 3: Compact controllable categories only (protected categories summarized in 1 quiet line)
+        val controllableCategories = state.homeCategories.filterNot { it.category.isProtected }
+        if (controllableCategories.isNotEmpty()) {
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 2.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        SectionLabel("Control by category")
+                        TextButton(onClick = onOpenApps) {
+                            Text("All apps ›")
+                        }
+                    }
+                    controllableCategories.forEachIndexed { index, summary ->
+                        val cat = summary.category
+                        GroupedListItem(
+                            index = index,
+                            count = controllableCategories.size
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable(onClick = onOpenApps),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                CategoryDot(colorHex = cat.colorHex)
+                                Spacer(modifier = Modifier.width(10.dp))
+                                Text(
+                                    text = cat.name,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                Text(
+                                    text = "${summary.appCount} apps",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            Spacer(modifier = Modifier.height(6.dp))
+                            RuleModeControl(
+                                label = cat.name,
+                                mode = cat.notifMode,
+                                inheritedMode = RuleMode.ALLOW,
+                                onModeSelected = { mode -> onSetCategoryRule(cat.id, mode) }
+                            )
+                        }
+                    }
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = "Always allowed: Calls, OTPs & Banks.",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 4.dp)
+                    )
+                }
+            }
+        }
+
+        // Quiet trust proof footer placed below all primary controls
+        item {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+                horizontalArrangement = Arrangement.Center
+            ) {
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    ProofChip(
+                        text = "No internet",
+                        iconRes = io.github.abhisekparichha.canm.core.designsystem.R.drawable.ic_zen_lotus_shield,
+                        onClick = onOpenWhatCanSee
+                    )
+                    ProofChip(
+                        text = if (state.globalState.storeHeldText) "Text 7d" else "Text not saved",
+                        iconRes = io.github.abhisekparichha.canm.core.designsystem.R.drawable.ic_zen_leaf_eye,
+                        onClick = onOpenWhatCanSee
+                    )
+                    ProofChip(
+                        text = "Encrypted",
+                        icon = Icons.Outlined.Lock,
+                        onClick = onOpenWhatCanSee
+                    )
+                }
+            }
+        }
+    }
+
+    if (showScheduleDialog) {
+        val current = state.dailyFocusSchedule
+        DailyFocusScheduleDialog(
+            initialStartMinutes = current?.startMinutesOfDay
+                ?: io.github.abhisekparichha.canm.core.model.QuietScheduleHelper.DEFAULT_START_MINUTES,
+            initialEndMinutes = current?.endMinutesOfDay
+                ?: io.github.abhisekparichha.canm.core.model.QuietScheduleHelper.DEFAULT_END_MINUTES,
+            initialEnabled = current?.enabled ?: true,
+            onDismiss = { showScheduleDialog = false },
+            onSave = onSaveFocusSchedule
+        )
+    }
+
+    if (showExceptionsDialog) {
+        AlertDialog(
+            onDismissRequest = { showExceptionsDialog = false },
+            title = { Text("Who can reach you") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
+                            Text("Calls, alarms & OTPs", style = MaterialTheme.typography.titleSmall)
+                            Text(
+                                "Always allowed so you never miss urgent alerts.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Text(
+                            "Always on",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                    PlainDivider()
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
+                            Text("Direct chats during Focus pause", style = MaterialTheme.typography.titleSmall)
+                            Text(
+                                if (allowChats) {
+                                    "On: Direct messages still ring during Focus pause."
+                                } else {
+                                    "Off: Direct messages are held quietly until pause ends."
+                                },
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Switch(
+                            checked = allowChats,
+                            onCheckedChange = onToggleAllowChatsDuringFocusPause
+                        )
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showExceptionsDialog = false }) {
+                    Text("Done")
+                }
+            }
+        )
     }
 }
 
@@ -430,7 +663,7 @@ fun WhatAppCanSeeScreen(
                     Text("Proof, not promises", style = MaterialTheme.typography.headlineSmall)
                 }
                 Text(
-                    text = "No internet permission means your data physically cannot leave this phone. Ever.",
+                    text = "No internet permission means your data physically cannot leave this phone. Encrypted on this device with SQLCipher + Android Keystore.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 4.dp)
@@ -624,9 +857,13 @@ fun SettingsScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
-                            Text("Calm digest (2×/day)", style = MaterialTheme.typography.titleMedium)
+                            Text("Scheduled summaries (2×/day)", style = MaterialTheme.typography.titleMedium)
                             Text(
-                                text = "Replace constant buzzing with two quiet check-ins at $digestTimesLabel.",
+                                text = if (state.globalState.digestEnabled) {
+                                    "On: Silences digest alerts and sends a summary at $digestTimesLabel."
+                                } else {
+                                    "Off: Holds digest alerts in your inbox silently — no summary alert."
+                                },
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -650,9 +887,13 @@ fun SettingsScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
-                            Text("Save held message text", style = MaterialTheme.typography.titleMedium)
+                            Text("Preview silenced messages", style = MaterialTheme.typography.titleMedium)
                             Text(
-                                text = "Off by default. Deleted once read or after 7 days.",
+                                text = if (state.globalState.storeHeldText) {
+                                    "On: Read silenced messages here. Auto-deletes once read or in 7 days."
+                                } else {
+                                    "Off: Max privacy — saves app & time only, never message text."
+                                },
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -672,6 +913,36 @@ fun SettingsScreen(
             }
         }
         item {
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                SectionLabel("Help & setup")
+                GroupedListItem(
+                    index = 0,
+                    count = 1,
+                    modifier = Modifier.clickable(onClick = onOpenFirstLaunch)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
+                            Text("App guide & permission setup", style = MaterialTheme.typography.titleMedium)
+                            Text(
+                                text = "Review how filtering works and check Android access.",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Icon(
+                            Icons.AutoMirrored.Outlined.KeyboardArrowRight,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+            }
+        }
+        item {
             FlatSectionCard {
                 Text("About", style = MaterialTheme.typography.titleMedium)
                 Spacer(modifier = Modifier.height(6.dp))
@@ -682,10 +953,6 @@ fun SettingsScreen(
                 KeyValueRow("Internet access", "None")
                 PlainDivider()
                 KeyValueRow("Package", context.packageName)
-                Spacer(modifier = Modifier.height(4.dp))
-                TextButton(onClick = onOpenFirstLaunch) {
-                    Text("View how filtering works")
-                }
             }
         }
     }

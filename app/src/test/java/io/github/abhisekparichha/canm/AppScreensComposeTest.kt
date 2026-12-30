@@ -28,11 +28,15 @@ class AppScreensComposeTest {
     val composeRule = createComposeRule()
 
     @Test
-    fun `HomeScreen displays quiet shield copy, proof chips, paused banner, Focus pause chips, and loudest apps`() {
+    fun `HomeScreen satisfies REQ-1, REQ-2, and REQ-3 ACs`() {
         var fixedPerm: PermissionKind? = null
+        var openedApps = false
         var openedHeld = false
         var openedNoisy = false
         var openedWhat = false
+        var allowChatsToggled: Boolean? = null
+        var calmToggled: Boolean? = null
+        var pickedCatRule: Pair<String, io.github.abhisekparichha.canm.core.model.RuleMode>? = null
         val pauseDurations = mutableListOf<Long>()
 
         val state = HomeUiState(
@@ -41,7 +45,18 @@ class AppScreensComposeTest {
             permissionHealth = TestFixtures.allPermissions(notificationAccess = false, listenerBound = false),
             notificationsToday = 42,
             heldToday = 11,
-            noisyCount = 3
+            noisyCount = 3,
+            totalControlledApps = 42,
+            blockedAppsCount = 12,
+            digestAppsCount = 8,
+            calmSetupActive = false,
+            homeCategories = listOf(
+                HomeCategorySummary(
+                    category = io.github.abhisekparichha.canm.core.model.DefaultCategories.all
+                        .first { it.id == io.github.abhisekparichha.canm.core.model.DefaultCategories.SHOPPING_ORDERS },
+                    appCount = 6
+                )
+            )
         )
 
         composeRule.setContent {
@@ -50,6 +65,10 @@ class AppScreensComposeTest {
                     state = state,
                     onToggleMasterBlockAll = {},
                     onFocusPauseFor = { pauseDurations += it },
+                    onToggleAllowChatsDuringFocusPause = { allowChatsToggled = it },
+                    onToggleCalmSetup = { calmToggled = it },
+                    onSetCategoryRule = { id, mode -> pickedCatRule = id to mode },
+                    onOpenApps = { openedApps = true },
                     onOpenNoisy = { openedNoisy = true },
                     onOpenHeld = { openedHeld = true },
                     onOpenWhatCanSee = { openedWhat = true },
@@ -59,33 +78,63 @@ class AppScreensComposeTest {
             }
         }
 
+        // REQ-1: Mindspace identity + tappable Control Summary + duplicate Proof row removed
+        composeRule.onNodeWithText("Your Mindspace Shield").assertExists()
         composeRule.onNodeWithText("Your quiet shield").assertExists()
-        composeRule.onNodeWithText("Promos & noise filtered. Calls, OTPs & chats stay live.").assertExists()
-        composeRule.onNodeWithText("No internet").performClick()
+        composeRule.onNodeWithText("Controlling 42 apps · 12 muted · 8 in digest").performClick()
+        assertTrue(openedApps)
+        composeRule.onNodeWithText("Proof, not promises").assertDoesNotExist()
+        composeRule.onNodeWithText("No internet").performScrollTo().performClick()
         assertTrue(openedWhat)
 
-        composeRule.onNodeWithText("Notification filtering is paused").assertExists()
-        composeRule.onNodeWithText("Turn it on").performClick()
+        composeRule.onNodeWithText("Notification filtering is paused").performScrollTo().assertExists()
+        composeRule.onNodeWithText("Turn it on").performScrollTo().performClick()
         assertEquals(PermissionKind.NOTIFICATION_ACCESS, fixedPerm)
 
-        composeRule.onNodeWithText("11").performClick()
+        // REQ-2: Outcome-first Today card with explicit View silenced CTA
+        composeRule.onNodeWithText("View silenced").performScrollTo().assertExists()
+        composeRule.onNodeWithText("11").performScrollTo().performClick()
         assertTrue(openedHeld)
+        composeRule.onNodeWithText("11 distractions blocked today.").performScrollTo().assertExists()
+        composeRule.onNodeWithText("Noisy apps").performScrollTo().performClick()
+        assertTrue(openedNoisy)
 
-        composeRule.onNodeWithText("Silence everything except calls, OTPs & chats.").assertExists()
+        // REQ-3: Focus pause ad-hoc chips + schedule + visible Exceptions chip
+        composeRule.onNodeWithText("RIGHT NOW").performScrollTo().assertExists()
+        composeRule.onNodeWithText("Silence everything except Calls, OTPs & chats.").performScrollTo().assertExists()
         composeRule.onNodeWithText("30m").performScrollTo().performClick()
         composeRule.onNodeWithText("1h").performScrollTo().performClick()
         composeRule.onNodeWithText("Until morning").performScrollTo().performClick()
+        composeRule.onNodeWithText("Set schedule").performScrollTo().assertExists()
         assertEquals(3, pauseDurations.size)
         assertEquals(30L * 60_000L, pauseDurations[0])
         assertEquals(60L * 60_000L, pauseDurations[1])
         assertTrue(pauseDurations[2] >= 30L * 60_000L)
 
-        composeRule.onNodeWithText("Loudest apps (3)").performScrollTo().performClick()
-        assertTrue(openedNoisy)
+        composeRule.onNodeWithText("Exceptions: Calls, OTPs & chats").performScrollTo().performClick()
+        composeRule.onNodeWithText("Who can reach you").assertExists()
+        composeRule.onNodeWithText("Always on").assertExists()
+        composeRule.onNodeWithText("Direct chats during Focus pause").assertExists()
+        composeRule.onNodeWithText("Done").performClick()
+
+        // Key CTAs: Calm setup (EVERY DAY) + Control by category on Home; Loudest apps moved to Insights
+        composeRule.onNodeWithText("EVERY DAY").performScrollTo().assertExists()
+        composeRule.onNodeWithText("Calm setup").performScrollTo().assertExists()
+        composeRule.onNodeWithText("Control by category").performScrollTo().assertExists()
+        composeRule.onNodeWithText("Shopping & orders").performScrollTo().assertExists()
+        composeRule.onNodeWithText("Always allowed: Calls, OTPs & Banks.").performScrollTo().assertExists()
+        composeRule.onNodeWithText("Mute").performScrollTo().performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
+        composeRule.waitForIdle()
+        assertEquals(
+            io.github.abhisekparichha.canm.core.model.DefaultCategories.SHOPPING_ORDERS to
+                io.github.abhisekparichha.canm.core.model.RuleMode.BLOCK,
+            pickedCatRule
+        )
+        composeRule.onNodeWithText("Loudest apps (3)").assertDoesNotExist()
     }
 
     @Test
-    fun `WhatAppCanSeeScreen shows unbound status, hides overlay row, uses Manage label, and confirms delete`() {
+    fun `WhatAppCanSeeScreen shows SQLCipher note, unbound status, hides overlay row, and confirms delete`() {
         var deleted = false
         val state = HomeUiState(
             isLoaded = true,
@@ -105,6 +154,7 @@ class AppScreensComposeTest {
         }
 
         composeRule.onNodeWithText("Proof, not promises").assertExists()
+        composeRule.onNodeWithText("SQLCipher + Android Keystore", substring = true).assertExists()
         composeRule.onNodeWithText("Display over other apps").assertDoesNotExist()
         composeRule.onNodeWithText("Allowed — paused by Android").assertExists()
         composeRule.onAllNodesWithText("Manage")[0].assertExists()
@@ -137,11 +187,12 @@ class AppScreensComposeTest {
     }
 
     @Test
-    fun `SettingsScreen surfaces POST_NOTIFICATIONS prompt and hides unwired weekly toggle`() {
+    fun `SettingsScreen satisfies REQ-6 explicit ON OFF copy and Help & setup row`() {
         var requestedKind: PermissionKind? = null
+        var openedGuide = false
         val state = HomeUiState(
             isLoaded = true,
-            globalState = TestFixtures.globalState(digestEnabled = true),
+            globalState = TestFixtures.globalState(digestEnabled = true, storeHeldText = false),
             permissionHealth = TestFixtures.allPermissions(postNotifications = false)
         )
 
@@ -155,19 +206,25 @@ class AppScreensComposeTest {
                     onToggleWeeklyInsight = {},
                     onOpenWhatCanSee = {},
                     onOpenPrivacyLog = {},
-                    onOpenFirstLaunch = {},
+                    onOpenFirstLaunch = { openedGuide = true },
                     onFixPermission = { requestedKind = it }
                 )
             }
         }
 
-        composeRule.onNodeWithText("Calm digest (2×/day)").assertExists()
+        composeRule.onNodeWithText("Scheduled summaries (2×/day)").assertExists()
+        composeRule.onNodeWithText("On: Silences digest alerts and sends a summary", substring = true).assertExists()
+        composeRule.onNodeWithText("Preview silenced messages").assertExists()
+        composeRule.onNodeWithText("Off: Max privacy — saves app & time only, never message text.").assertExists()
         composeRule.onNodeWithText("Weekly summary notification").assertDoesNotExist()
         composeRule.onNodeWithText("Allow notifications to receive digests")
             .performScrollTo()
             .performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
         composeRule.waitForIdle()
         assertEquals(PermissionKind.POST_NOTIFICATIONS, requestedKind)
+
+        composeRule.onNodeWithText("App guide & permission setup").performScrollTo().performClick()
+        assertTrue(openedGuide)
         composeRule.onNodeWithText("None").performScrollTo().assertExists()
     }
 

@@ -46,6 +46,10 @@ import java.time.Instant
 import java.time.ZoneId
 import javax.inject.Inject
 
+import androidx.compose.foundation.clickable
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
+
 data class TopInterrupter(
     val packageName: String,
     val label: String,
@@ -59,6 +63,7 @@ data class InsightsUiState(
     val notificationsToday: Int = 0,
     val heldToday: Int = 0,
     val afterHoursToday: Int = 0,
+    val noisyCount: Int = 0,
     val topInterrupters: List<TopInterrupter> = emptyList(),
     val gapCount: Int = 0
 )
@@ -80,7 +85,8 @@ class InsightsViewModel @Inject constructor(
         database.heldNotificationDao().observeCountSince(startOfTodayMillis),
         database.dailyStatDao().observeSince(todayEpochDay),
         database.appDao().observeAll(),
-        database.trackingGapDao().observeRecent()
+        database.trackingGapDao().observeRecent(),
+        database.noiseStatsDao().observeNoisy()
     ) { values ->
         @Suppress("UNCHECKED_CAST")
         val sessions = values[0] as List<io.github.abhisekparichha.canm.core.data.db.UsageSessionEntity>
@@ -92,6 +98,8 @@ class InsightsViewModel @Inject constructor(
         val apps = values[4] as List<io.github.abhisekparichha.canm.core.data.db.AppEntity>
         @Suppress("UNCHECKED_CAST")
         val gaps = values[5] as List<Any>
+        @Suppress("UNCHECKED_CAST")
+        val noisy = values[6] as List<Any>
 
         val totalMin = sessions.sumOf { (it.endMillis - it.startMillis).coerceAtLeast(0L) } / 60_000L
         val appByPkg = apps.associateBy { it.packageName }
@@ -118,6 +126,7 @@ class InsightsViewModel @Inject constructor(
             notificationsToday = notifCount,
             heldToday = heldCount,
             afterHoursToday = afterHours,
+            noisyCount = noisy.size,
             topInterrupters = top,
             gapCount = gaps.size
         )
@@ -132,11 +141,12 @@ class InsightsViewModel @Inject constructor(
 
 /**
  * Insights tab acting as a calm "receipt of value" with real daily counts,
- * Top interrupters with 1-tap Digest/Mute actions, and After-hours count.
+ * Top interrupters with 1-tap Digest/Mute actions, Loudest apps review, and After-hours count.
  */
 @Composable
 fun InsightsScreen(
     onOpenWhatCanSee: () -> Unit = {},
+    onOpenNoisy: () -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: InsightsViewModel = hiltViewModel()
 ) {
@@ -275,6 +285,53 @@ fun InsightsScreen(
                                 }
                             }
                         }
+                    }
+                }
+            }
+        }
+
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                SectionLabel("Loudest apps")
+                GroupedListItem(
+                    index = 0,
+                    count = 1,
+                    modifier = Modifier.clickable(onClick = onOpenNoisy)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Row(modifier = Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(
+                                painter = painterResource(id = R.drawable.ic_zen_ripple),
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(22.dp)
+                            )
+                            Spacer(modifier = Modifier.width(12.dp))
+                            Column {
+                                Text(
+                                    text = if (state.noisyCount == 0) {
+                                        "Loudest apps · Listening"
+                                    } else {
+                                        "Loudest apps (${state.noisyCount})"
+                                    },
+                                    style = MaterialTheme.typography.titleMedium
+                                )
+                                Text(
+                                    text = "Spots apps you ignore — mute or digest in 1 tap.",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                        Icon(
+                            Icons.AutoMirrored.Outlined.KeyboardArrowRight,
+                            contentDescription = "Open loudest apps",
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
                 }
             }
